@@ -179,11 +179,7 @@ switch ($acao) {
                 // Exclui a locação lançada por engano, e a trigger trg_locacao_cancelada libera o quarto
                 $pdo->prepare("DELETE FROM locacao WHERE id_locacao = :id AND data_hora_saida IS NULL")
                     ->execute([':id' => $dados->id_locacao]);
-
-                // Cliente sem nenhuma outra locação também é excluído
-                $pdo->prepare("DELETE FROM cliente WHERE id_cliente = :cli
-                               AND NOT EXISTS (SELECT 1 FROM locacao WHERE id_cliente = :cli2)")
-                    ->execute([':cli' => $id_cliente, ':cli2' => $id_cliente]);
+                // O cliente continua cadastrado, porque agora o cadastro também é feito na tela de Clientes
 
                 $pdo->commit();
                 echo json_encode(['sucesso' => true, 'mensagem' => 'Check-in cancelado e quarto liberado.']);
