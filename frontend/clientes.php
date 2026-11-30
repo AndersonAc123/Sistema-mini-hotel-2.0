@@ -92,6 +92,6 @@ $paginaAtual = 'clientes';
     <!-- aviso rápido no rodapé -->
     <div id="aviso" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-xl px-5 py-3 font-semibold text-white shadow-lg" role="status"></div>
 
-    <script src="clientes.js?v=3"></script>
+    <script src="clientes.js?v=4"></script>
 </body>
 </html>

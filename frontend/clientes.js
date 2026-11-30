@@ -64,7 +64,7 @@ function desenharTabela() {
                 <button type="button" class="botao botao-secundario py-1.5 px-3 text-sm" onclick="abrirCliente(${c.id_cliente})">Editar</button>
                 ${podeExcluir
                     ? `<button type="button" class="botao py-1.5 px-3 text-sm text-[#46506a] hover:bg-[#eef0f4]" onclick="excluirCliente(${c.id_cliente})">Excluir</button>`
-                    : '<span class="inline-block w-[4.6rem] text-left pl-3 text-sm text-[#6b7489]">Com histórico</span>'}
+                    : '<span class="inline-block pl-3 pr-1 text-sm text-[#6b7489] whitespace-nowrap">Com histórico</span>'}
             </td>
         </tr>`;
     }).join('');
