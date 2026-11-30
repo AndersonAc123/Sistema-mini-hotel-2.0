@@ -22,9 +22,18 @@ FROM vw_locacoes_detalhadas
 WHERE data_hora_saida IS NULL
 ORDER BY numero_quarto;
 
--- 4. Check-out pela procedure (2h20 de permanência, cobradas 3 horas de R$ 45,00)
-CALL sp_fazer_checkout((SELECT id_locacao FROM locacao WHERE numero_quarto = 201 AND data_hora_saida IS NULL),
-                       '2026-11-28 11:20', @total);
+-- 4. Check-out (2h20 de permanência, cobradas 3 horas de R$ 45,00): o valor é calculado e gravado
+--    como faz o api.php, e a trigger trg_locacao_checkout manda o quarto para a limpeza
+SELECT id_locacao INTO @id FROM locacao WHERE numero_quarto = 201 AND data_hora_saida IS NULL;
+
+SELECT GREATEST(1, CEIL(TIMESTAMPDIFF(MINUTE, l.data_hora_entrada, '2026-11-28 11:20') / 60)) * cq.valor_hora
+INTO @total
+FROM locacao l
+INNER JOIN quarto q            ON l.numero_quarto = q.numero_quarto
+INNER JOIN categoria_quarto cq ON q.codigo_categoria = cq.codigo_categoria
+WHERE l.id_locacao = @id;
+
+UPDATE locacao SET data_hora_saida = '2026-11-28 11:20', valor_total = @total WHERE id_locacao = @id;
 SELECT @total AS valor_cobrado;
 SELECT numero_quarto, status_quarto FROM quarto WHERE numero_quarto = 201;
 
@@ -51,7 +60,7 @@ GROUP BY c.id_cliente, c.nome
 ORDER BY hospedagens DESC, total_gasto DESC
 LIMIT 5;
 
--- 8. Plano de execução: busca de cliente pelo CPF e locações de um período usam os índices
+-- 8. Plano de execução: busca de cliente pelo CPF e locações encerradas do turno aberto usam os índices
 EXPLAIN SELECT id_cliente FROM cliente WHERE cpf = '321.654.987-00';
 EXPLAIN SELECT id_locacao, valor_total FROM locacao
-WHERE data_hora_entrada BETWEEN '2026-11-01' AND '2026-11-07 23:59';
+WHERE status_caixa = 'Aberto' AND data_hora_saida IS NOT NULL;

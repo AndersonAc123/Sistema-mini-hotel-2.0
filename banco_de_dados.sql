@@ -60,14 +60,8 @@ CREATE TABLE locacao (
 CREATE UNIQUE INDEX idx_cliente_cpf
 ON cliente (cpf);
 
-CREATE INDEX idx_quarto_status_ativo
-ON quarto (ativo, status_quarto);
-
 CREATE INDEX idx_locacao_status_saida
 ON locacao (status_caixa, data_hora_saida);
-
-CREATE INDEX idx_locacao_entrada
-ON locacao (data_hora_entrada);
 
 -- View 1: Quartos ativos com sua categoria e valor por hora
 CREATE OR REPLACE VIEW vw_quartos_ativos AS
@@ -176,39 +170,6 @@ BEGIN
         UPDATE quarto SET status_quarto = 'Livre'
         WHERE numero_quarto = OLD.numero_quarto;
     END IF;
-END$$
-
--- =========================================================
--- STORED PROCEDURE (CHECK-OUT)
--- =========================================================
--- Calcula o valor (mínimo 1 hora, fração de hora cobrada inteira) e fecha a locação.
--- O UPDATE dispara trg_locacao_checkout, que manda o quarto para a limpeza.
-CREATE PROCEDURE sp_fazer_checkout(IN p_id_locacao INT, IN p_saida DATETIME, OUT p_total DECIMAL(6,2))
-BEGIN
-    DECLARE v_entrada DATETIME;
-    DECLARE v_valor_hora DECIMAL(5,2);
-
-    SELECT l.data_hora_entrada, cq.valor_hora INTO v_entrada, v_valor_hora
-    FROM locacao l
-    INNER JOIN quarto q            ON l.numero_quarto = q.numero_quarto
-    INNER JOIN categoria_quarto cq ON q.codigo_categoria = cq.codigo_categoria
-    WHERE l.id_locacao = p_id_locacao AND l.data_hora_saida IS NULL;
-
-    IF v_entrada IS NULL THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Locação não encontrada ou já encerrada.';
-    END IF;
-    IF p_saida <= v_entrada THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'A saída deve ser posterior à entrada.';
-    END IF;
-
-    SET p_total = GREATEST(1, CEIL(TIMESTAMPDIFF(MINUTE, v_entrada, p_saida) / 60)) * v_valor_hora;
-
-    UPDATE locacao
-    SET data_hora_saida = p_saida,
-        valor_total     = p_total
-    WHERE id_locacao = p_id_locacao;
 END$$
 
 DELIMITER ;

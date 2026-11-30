@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 // Garante o fuso horário correto do Brasil em todas as operações
 date_default_timezone_set('America/Sao_Paulo');
 
-// Essa função devolve só o texto do SIGNAL das triggers e da procedure, sem o código SQLSTATE na frente
+// Essa função devolve só o texto do SIGNAL das triggers, sem o código SQLSTATE na frente
 function mensagemErro($e) {
     return ($e instanceof PDOException && isset($e->errorInfo[2])) ? $e->errorInfo[2] : $e->getMessage();
 }
@@ -129,10 +129,26 @@ switch ($acao) {
 
                 $dataSaida = str_replace('T', ' ', $dados->data_hora_saida);
 
-                // A procedure calcula o valor e fecha a locação, e a trigger trg_locacao_checkout manda o quarto para a limpeza
-                $stmt = $pdo->prepare("CALL sp_fazer_checkout(:id, :saida, @total)");
-                $stmt->execute([':id' => $dados->id_locacao, ':saida' => $dataSaida]);
-                $stmt->closeCursor();
+                // Calcula o valor com mínimo de 1 hora e fração de hora cobrada como hora inteira
+                $stmt = $pdo->prepare("SELECT GREATEST(1, CEIL(TIMESTAMPDIFF(MINUTE, l.data_hora_entrada, :saida) / 60)) * cq.valor_hora AS total,
+                                              l.data_hora_entrada < :saida2 AS saida_valida
+                                       FROM locacao l
+                                       INNER JOIN quarto q            ON l.numero_quarto = q.numero_quarto
+                                       INNER JOIN categoria_quarto cq ON q.codigo_categoria = cq.codigo_categoria
+                                       WHERE l.id_locacao = :id AND l.data_hora_saida IS NULL");
+                $stmt->execute([':saida' => $dataSaida, ':saida2' => $dataSaida, ':id' => $dados->id_locacao]);
+                $calculo = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                if (!$calculo || !$calculo['saida_valida']) {
+                    $pdo->rollBack();
+                    $mensagem = !$calculo ? 'Locação não encontrada ou já encerrada.' : 'A saída deve ser posterior à entrada.';
+                    echo json_encode(['sucesso' => false, 'mensagem' => $mensagem]);
+                    exit;
+                }
+
+                // Fecha a locação, e a trigger trg_locacao_checkout manda o quarto para a limpeza
+                $pdo->prepare("UPDATE locacao SET data_hora_saida = :saida, valor_total = :total WHERE id_locacao = :id")
+                    ->execute([':saida' => $dataSaida, ':total' => $calculo['total'], ':id' => $dados->id_locacao]);
 
                 $pdo->commit();
                 echo json_encode(['sucesso' => true, 'mensagem' => 'Check-out efetuado! Quarto enviado para a limpeza.']);
