@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T14:30:00-03:00",
+  "title": "Design System: Hostel",
+  "extensions": {
+    "colorMeta": {
+      "cobalto": { "role": "primary", "displayName": "Azul-Cobalto Esmaltado", "canonical": "#1d3f8f", "tonalRamp": ["#0d1b38", "#142a57", "#193570", "#1d3f8f", "#3561bd", "#8aa8e3", "#dbe5f8", "#eef3fc"] },
+      "cobalto-hover": { "role": "primary", "displayName": "Cobalto Pressionado", "canonical": "#18367c", "tonalRamp": ["#0d1b38", "#142a57", "#18367c", "#23489f", "#5a80d1", "#8aa8e3", "#b9cbf0", "#eef3fc"] },
+      "cobalto-escuro": { "role": "primary", "displayName": "Cobalto Noturno", "canonical": "#142a57", "tonalRamp": ["#0d1b38", "#142a57", "#193570", "#1d3f8f", "#3561bd", "#8aa8e3", "#dbe5f8", "#eef3fc"] },
+      "cobalto-claro": { "role": "primary", "displayName": "Azul de Inscrição", "canonical": "#dbe5f8", "tonalRamp": ["#0d1b38", "#193570", "#23489f", "#5a80d1", "#8aa8e3", "#b9cbf0", "#dbe5f8", "#eef3fc"] },
+      "filete-azul": { "role": "primary", "displayName": "Filete Azul", "canonical": "#b9cbf0", "tonalRamp": ["#0d1b38", "#193570", "#23489f", "#5a80d1", "#8aa8e3", "#b9cbf0", "#dbe5f8", "#eef3fc"] },
+      "gelo": { "role": "neutral", "displayName": "Cinza-Gelo", "canonical": "#eef0f4", "tonalRamp": ["#1d222c", "#353c4a", "#545c6d", "#7a8292", "#a3aab7", "#c9ced8", "#e3e7ee", "#f4f6f9"] },
+      "branco": { "role": "neutral", "displayName": "Branco Esmalte", "canonical": "#ffffff", "tonalRamp": ["#1d222c", "#353c4a", "#545c6d", "#7a8292", "#a3aab7", "#d3d8e2", "#eef0f4", "#ffffff"] },
+      "tinta": { "role": "neutral", "displayName": "Tinta", "canonical": "#172033", "tonalRamp": ["#0c111c", "#172033", "#2c3548", "#46506a", "#5b647a", "#6b7489", "#b9c1d1", "#eef0f4"] },
+      "tinta-suave": { "role": "neutral", "displayName": "Tinta Suave", "canonical": "#5b647a", "tonalRamp": ["#172033", "#2c3548", "#46506a", "#5b647a", "#6b7489", "#b9c1d1", "#d3d8e2", "#eef0f4"] },
+      "tinta-detalhe": { "role": "neutral", "displayName": "Tinta de Detalhe", "canonical": "#46506a", "tonalRamp": ["#172033", "#2c3548", "#46506a", "#5b647a", "#6b7489", "#b9c1d1", "#d3d8e2", "#eef0f4"] },
+      "borda-campo": { "role": "neutral", "displayName": "Borda de Campo", "canonical": "#d3d8e2", "tonalRamp": ["#172033", "#46506a", "#6b7489", "#b9c1d1", "#d3d8e2", "#e3e7ee", "#eef0f4", "#f4f6f9"] },
+      "divisoria": { "role": "neutral", "displayName": "Divisória", "canonical": "#e3e7ee", "tonalRamp": ["#172033", "#46506a", "#6b7489", "#b9c1d1", "#d3d8e2", "#e3e7ee", "#eef0f4", "#f4f6f9"] },
+      "livre": { "role": "status", "displayName": "Verde Livre", "canonical": "#2e7d5b", "tonalRamp": ["#0f2a1f", "#174433", "#215f47", "#2e7d5b", "#4f9a79", "#83bba1", "#bcdccd", "#e8f3ee"] },
+      "ocupado": { "role": "status", "displayName": "Vermelho Ocupado", "canonical": "#b8322a", "tonalRamp": ["#3a0f0d", "#5f1914", "#88241e", "#b8322a", "#d05a52", "#e3928c", "#f2c7c4", "#fbeceb"] },
+      "limpeza": { "role": "status", "displayName": "Ocre Limpeza", "canonical": "#8f5f07", "tonalRamp": ["#2e1e02", "#4c3204", "#6d4806", "#8f5f07", "#b37e1e", "#d2a85a", "#ead2a3", "#f8eedb"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Número do quarto na placa esmaltada; HOSTEL na placa do login." },
+      "headline": { "displayName": "Headline", "purpose": "Título de cada tela; mesma família para relógio, total a pagar e faturamento." },
+      "title": { "displayName": "Title", "purpose": "Título de janela e de bloco do painel." },
+      "body": { "displayName": "Body", "purpose": "Texto corrido, subtítulos e células de tabela." },
+      "label": { "displayName": "Label", "purpose": "Rótulo de campo, sempre acima do campo." },
+      "inscricao": { "displayName": "Inscrição", "purpose": "Categoria gravada em maiúsculas dentro da placa, abaixo do número. Só na placa." }
+    },
+    "shadows": [
+      { "name": "repouso-cartao", "value": "0 1px 2px rgba(23,32,51,.06), 0 6px 16px -10px rgba(23,32,51,.25)", "purpose": "Cartão de quarto parado." },
+      { "name": "cartao-erguido", "value": "0 2px 4px rgba(23,32,51,.08), 0 14px 26px -14px rgba(23,32,51,.4)", "purpose": "Hover do cartão, com subida de 3px." },
+      { "name": "anel-mudou", "value": "0 0 0 3px #8f5f07, 0 14px 26px -14px rgba(23,32,51,.4)", "purpose": "Placa cujo status o banco acabou de mudar." },
+      { "name": "placa-encostada", "value": "0 2px 6px -2px rgba(0,0,0,.35)", "purpose": "Item ativo do menu e selo Mudou agora." },
+      { "name": "foco-campo", "value": "0 0 0 3px rgba(29,63,143,.15)", "purpose": "Halo cobalto do campo em foco." }
+    ],
+    "motion": [
+      { "name": "curva-placa", "value": "cubic-bezier(.2,.8,.2,1)", "purpose": "Subida do cartão, virada da tarja e abertura de janela." },
+      { "name": "virar-tarja", "value": "700ms rotateX(-90deg) para 0", "purpose": "Tarja vira quando o banco muda o status." },
+      { "name": "subida-cartao", "value": "180ms translateY(-3px)", "purpose": "Hover do cartão do quarto." },
+      { "name": "abrir-janela", "value": "220ms translateY(8px) scale(.985) para none", "purpose": "Entrada das janelas." },
+      { "name": "estado", "value": "150ms ease-out", "purpose": "Cor de fundo, borda e halo de botão, campo e item de menu." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Placa Esmaltada do Quarto",
+      "kind": "custom",
+      "refersTo": "cartao-quarto",
+      "description": "Cartão do quarto: placa cobalto com filete branco interno, tarja de status e ação.",
+      "html": "<button class=\"ds-cartao\"><span class=\"ds-placa\"><span class=\"ds-placa-num\">204</span><span class=\"ds-placa-cat\">Quarto Privativo</span></span><span class=\"ds-tarja ds-tarja-ocupado\">Ocupado</span><span class=\"ds-detalhe\"><span>Hóspede: <strong>Ana Souza</strong></span><span class=\"ds-acao\">Fazer check-out<svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"vertical-align:-2px;margin-left:3px\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></span></button>",
+      "css": ".ds-cartao { position: relative; display: flex; flex-direction: column; text-align: left; width: 13rem; border: 0; padding: 0; border-radius: 1rem; background: #fff; font-family: 'Barlow', system-ui, sans-serif; cursor: pointer; box-shadow: 0 1px 2px rgba(23,32,51,.06), 0 6px 16px -10px rgba(23,32,51,.25); transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease-out; } .ds-cartao:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(23,32,51,.08), 0 14px 26px -14px rgba(23,32,51,.4); } .ds-cartao:focus-visible { outline: 3px solid #8f5f07; outline-offset: 2px; } .ds-placa { position: relative; display: block; margin: .6rem .6rem 0; padding: .9rem 1rem .85rem; border-radius: .8rem; background: #1d3f8f; color: #fff; } .ds-placa::before { content: ''; position: absolute; inset: 5px; border: 2px solid #fff; border-radius: .55rem; pointer-events: none; } .ds-placa-num { display: block; text-align: center; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 3.4rem; line-height: 1; letter-spacing: .02em; } .ds-placa-cat { display: block; text-align: center; margin-top: .25rem; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #dbe5f8; } .ds-tarja { display: block; margin: .55rem .6rem 0; padding: .4rem .7rem; border-radius: .5rem; color: #fff; font-weight: 700; font-size: .9rem; } .ds-tarja-ocupado { background: #b8322a; } .ds-detalhe { display: flex; flex-direction: column; gap: .3rem; padding: .6rem .9rem .85rem; font-size: .92rem; color: #46506a; } .ds-detalhe strong { color: #172033; } .ds-acao { font-weight: 700; color: #1d3f8f; } .ds-cartao:hover .ds-acao { text-decoration: underline; text-underline-offset: 3px; }"
+    },
+    {
+      "name": "Tarjas de Status",
+      "kind": "chip",
+      "refersTo": "tarja-livre",
+      "description": "Contadores do topo: tarja chapada na cor do status com número condensado.",
+      "html": "<div class=\"ds-contadores\"><span class=\"ds-contador ds-livre\"><b>5</b> Livres</span><span class=\"ds-contador ds-ocupado\"><b>2</b> Ocupados</span><span class=\"ds-contador ds-limpeza\"><b>1</b> Em limpeza</span></div>",
+      "css": ".ds-contadores { display: flex; flex-wrap: wrap; gap: .75rem; font-family: 'Barlow', system-ui, sans-serif; } .ds-contador { display: inline-flex; align-items: center; gap: .55rem; padding: .4rem .9rem .4rem .7rem; border-radius: .55rem; color: #fff; font-weight: 700; } .ds-contador b { font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; } .ds-livre { background: #2e7d5b; } .ds-ocupado { background: #b8322a; } .ds-limpeza { background: #8f5f07; }"
+    },
+    {
+      "name": "Miniplaca e Tarja Pequena",
+      "kind": "custom",
+      "refersTo": "mini-placa",
+      "description": "Número do quarto e status em linha de tabela.",
+      "html": "<span class=\"ds-mini-placa\">101</span> <span class=\"ds-tarja-mini\">Livre</span>",
+      "css": ".ds-mini-placa { position: relative; display: inline-grid; place-items: center; min-width: 3.1rem; height: 2.1rem; padding: 0 .55rem; border-radius: .45rem; background: #1d3f8f; color: #fff; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 1.2rem; } .ds-mini-placa::before { content: ''; position: absolute; inset: 3px; border: 1.5px solid #fff; border-radius: .3rem; } .ds-tarja-mini { display: inline-block; padding: .2rem .6rem; border-radius: .4rem; background: #2e7d5b; color: #fff; font-family: 'Barlow', system-ui, sans-serif; font-weight: 700; font-size: .9rem; }"
+    },
+    {
+      "name": "Botão Principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal de tela e de janela.",
+      "html": "<button class=\"ds-botao ds-botao-principal\">Confirmar check-in</button>",
+      "css": ".ds-botao { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem 1.1rem; border: 0; border-radius: .65rem; font-family: 'Barlow', system-ui, sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; transition: background-color .15s ease-out, transform .1s ease-out; } .ds-botao:active { transform: scale(.98); } .ds-botao:focus-visible { outline: 3px solid #8f5f07; outline-offset: 2px; } .ds-botao-principal { background: #1d3f8f; color: #fff; } .ds-botao-principal:hover { background: #18367c; }"
+    },
+    {
+      "name": "Botão Secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ação de apoio, como abrir o relatório de locações.",
+      "html": "<button class=\"ds-botao-sec\">Relatório de locações</button>",
+      "css": ".ds-botao-sec { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.1rem; border: 0; border-radius: .65rem; background: #fff; color: #1d3f8f; box-shadow: inset 0 0 0 1.5px #b9cbf0; font-family: 'Barlow', system-ui, sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; transition: background-color .15s ease-out, transform .1s ease-out; } .ds-botao-sec:hover { background: #eef3fc; } .ds-botao-sec:active { transform: scale(.98); } .ds-botao-sec:focus-visible { outline: 3px solid #8f5f07; outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão de Perigo",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Única ação destrutiva em texto: cancelar check-in lançado por engano.",
+      "html": "<button class=\"ds-botao-perigo\">Cancelar check-in lançado por engano</button>",
+      "css": ".ds-botao-perigo { display: inline-flex; align-items: center; justify-content: center; padding: .6rem 1.1rem; border: 0; border-radius: .65rem; background: transparent; color: #b8322a; font-family: 'Barlow', system-ui, sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; transition: background-color .15s ease-out; } .ds-botao-perigo:hover { background: #fbeceb; } .ds-botao-perigo:focus-visible { outline: 3px solid #8f5f07; outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo com Rótulo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de formulário com rótulo acima.",
+      "html": "<label class=\"ds-campo-wrap\"><span class=\"ds-rotulo\">CPF *</span><input class=\"ds-campo\" placeholder=\"000.000.000-00\"></label>",
+      "css": ".ds-campo-wrap { display: block; width: 18rem; font-family: 'Barlow', system-ui, sans-serif; } .ds-rotulo { display: block; margin-bottom: .3rem; font-size: .82rem; font-weight: 700; color: #3c465e; } .ds-campo { width: 100%; box-sizing: border-box; padding: .65rem .8rem; border-radius: .6rem; border: 1.5px solid #d3d8e2; background: #fff; color: #172033; font: inherit; font-size: .98rem; caret-color: #1d3f8f; font-variant-numeric: tabular-nums; transition: border-color .15s ease-out, box-shadow .15s ease-out; } .ds-campo::placeholder { color: #6b7489; } .ds-campo:focus { outline: none; border-color: #1d3f8f; box-shadow: 0 0 0 3px rgba(29,63,143,.15); }"
+    },
+    {
+      "name": "Barra Lateral",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Chapa cobalto com filete branco, plaquinha da marca e itens do menu.",
+      "html": "<aside class=\"ds-menu\"><div class=\"ds-marca\"><span class=\"ds-placa-mini\">H</span><span><span class=\"ds-marca-nome\">Hostel</span><span class=\"ds-marca-sub\">Gestão de Quartos</span></span></div><a href=\"#\" class=\"ds-item ds-ativo\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 21v-4h6v4\"/></svg>Quartos</a><a href=\"#\" class=\"ds-item\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z\"/></svg>Clientes</a></aside>",
+      "css": ".ds-menu { position: relative; width: 15rem; padding: 1.5rem .75rem 1.25rem; background: #1d3f8f; font-family: 'Barlow', system-ui, sans-serif; display: flex; flex-direction: column; gap: .25rem; } .ds-menu::after { content: ''; position: absolute; top: 6px; bottom: 6px; right: 6px; width: 2px; border-radius: 2px; background: rgba(255,255,255,.85); } .ds-marca { display: flex; align-items: center; gap: .75rem; padding: 0 .5rem 1.5rem; } .ds-placa-mini { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.25rem; border-radius: .55rem; background: #fff; color: #1d3f8f; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 1.35rem; } .ds-placa-mini::before { content: ''; position: absolute; inset: 3px; border: 1.5px solid #1d3f8f; border-radius: .4rem; } .ds-marca-nome { display: block; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 1.5rem; color: #fff; line-height: 1.1; } .ds-marca-sub { display: block; font-size: .75rem; color: #b9cbf0; } .ds-item { display: flex; align-items: center; gap: .75rem; padding: .7rem .9rem; border-radius: .7rem; color: #d6e0f5; font-weight: 600; font-size: .98rem; text-decoration: none; transition: background-color .15s ease-out, color .15s ease-out; } .ds-item:hover { background: rgba(255,255,255,.08); color: #fff; } .ds-item:focus-visible { outline: 3px solid #8f5f07; outline-offset: 2px; } .ds-ativo, .ds-ativo:hover { background: #fff; color: #1d3f8f; box-shadow: 0 2px 6px -2px rgba(0,0,0,.35); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Placa Esmaltada",
+    "overview": "Cada quarto é a placa de ferro esmaltado da porta: número grande e branco sobre azul-cobalto chapado, com um filete branco correndo por dentro da borda, e logo abaixo uma tarja colorida que diz o status. O sistema inteiro sai desse objeto. A barra lateral é a mesma chapa cobalto com o mesmo filete, a marca é uma plaquinha com H, e nas tabelas o número do quarto vira uma miniplaca e o status vira uma tarja pequena.\n\nA tela é feita para ser lida de longe, no projetor. Por isso os números e títulos usam Barlow Condensed em peso 700, grandes e com entrelinha 1, e o status é uma cor sólida com texto branco em vez de um selo discreto. O fundo é um cinza-gelo frio que deixa as placas brancas e cobalto saltarem sem precisar de moldura extra. A densidade é média: a grade de quartos cabe inteira no primeiro viewport, em duas a cinco colunas.\n\nA placa é chapada: sem gradiente, sem parafusos, sem brilho simulado. A recusa confirmada é o painel administrativo genérico de cartões brancos com selo colorido no canto.",
+    "keyCharacteristics": [
+      "Placa cobalto chapada com filete branco interno de 2px, usada em número de quarto, marca, barra lateral e miniplacas.",
+      "Status sempre como tarja sólida de cor com texto branco, nunca como texto colorido solto.",
+      "Barlow Condensed 700 para números e títulos, Barlow para todo o resto.",
+      "Fundo cinza-gelo, superfícies brancas, uma única cor de marca.",
+      "Movimento assinatura: a tarja vira quando o banco muda o status e a placa ganha anel ocre \"Mudou agora\"."
+    ],
+    "rules": [
+      { "name": "The Tarja Rule", "body": "Verde, vermelho e ocre são status. Aparecem como tarja sólida com texto branco (no cartão, nos contadores do topo, na tarja pequena das tabelas) e como cor de mensagem de sucesso ou erro. O vermelho também marca a única ação destrutiva em texto (cancelar check-in). Nenhuma das três decora superfície, ícone ou título.", "section": "colors" },
+      { "name": "The Ocre de Atenção Rule", "body": "O ocre tem um segundo papel, e só esse: chamar o olho. É o anel de foco do teclado (3px) e o anel e o selo \"Mudou agora\" da placa que o banco acabou de alterar.", "section": "colors" },
+      { "name": "The Uma Chapa Rule", "body": "Só existe um azul de marca. Nenhuma segunda cor de acento entra no sistema.", "section": "colors" },
+      { "name": "The Número Condensado Rule", "body": "Todo número que importa (quarto, contador, hora, valor em reais) vai em Barlow Condensed 700 com algarismos tabulares. CPF, telefone, datas e valores em tabela usam `tabular-nums` para alinhar coluna a coluna.", "section": "typography" },
+      { "name": "The Chapa Lisa Rule", "body": "A placa não leva gradiente, brilho, textura nem parafuso. O esmalte é sugerido só pela cor chapada e pelo filete branco interno.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do mostrar todo número de quarto como placa ou miniplaca cobalto com filete branco interno.",
+      "Do mostrar todo status como tarja sólida (verde livre, vermelho ocupado, ocre limpeza) com texto branco.",
+      "Do usar Barlow Condensed 700 com algarismos tabulares para números, títulos e valores.",
+      "Do manter o fundo cinza-gelo e as superfícies brancas, com o cobalto como única cor de marca.",
+      "Do usar o ocre escurecido (limpeza) e não o ocre claro original, para manter 4,5:1 com texto branco.",
+      "Do respeitar movimento reduzido: sem virada, sem subida, sem animação de janela."
+    ],
+    "donts": [
+      "Don't usar gradiente, brilho, textura ou parafusos na placa; ela é chapada.",
+      "Don't usar verde, vermelho ou ocre como decoração, cor de ícone ou fundo de superfície; fora o anel de foco e o \"Mudou agora\", ocre é status.",
+      "Don't voltar ao painel genérico de cartões brancos com selo colorido no canto.",
+      "Don't introduzir uma segunda cor de acento nem os cinzas quentes (stone) da versão antiga."
+    ]
+  }
+}

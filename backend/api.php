@@ -21,10 +21,13 @@ switch ($acao) {
     
     case 'buscar_quartos':
         try {
-            // Alterado para usar a View vw_quartos_ativos
-            $sql = "SELECT numero_quarto, status_quarto, nome_categoria, valor_hora
-                    FROM vw_quartos_ativos
-                    ORDER BY numero_quarto ASC";
+            // A grade vem da View vw_quartos_ativos, com o hóspede atual de cada quarto ocupado
+            $sql = "SELECT v.numero_quarto, v.status_quarto, v.nome_categoria, v.valor_hora,
+                           c.nome AS hospede, l.data_hora_entrada AS entrada
+                    FROM vw_quartos_ativos v
+                    LEFT JOIN locacao l ON l.numero_quarto = v.numero_quarto AND l.data_hora_saida IS NULL
+                    LEFT JOIN cliente c ON c.id_cliente = l.id_cliente
+                    ORDER BY v.numero_quarto ASC";
             $stmt = $pdo->query($sql);
             echo json_encode(['sucesso' => true, 'quartos' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
         } catch (Exception $e) {
@@ -203,13 +206,87 @@ switch ($acao) {
             }
         }
         exit;
+
+    // Essa rota lista os clientes com quantas hospedagens cada um tem e se está hospedado agora
+    case 'listar_clientes':
+        try {
+            $sql = "SELECT c.id_cliente, c.nome, c.cpf, c.telefone, c.data_nascimento,
+                           COUNT(l.id_locacao) AS hospedagens,
+                           MAX(l.data_hora_entrada) AS ultima_entrada,
+                           MAX(CASE WHEN l.id_locacao IS NOT NULL AND l.data_hora_saida IS NULL THEN l.numero_quarto END) AS quarto_atual
+                    FROM cliente c
+                    LEFT JOIN locacao l ON l.id_cliente = c.id_cliente
+                    GROUP BY c.id_cliente, c.nome, c.cpf, c.telefone, c.data_nascimento
+                    ORDER BY c.nome ASC";
+            echo json_encode(['sucesso' => true, 'clientes' => $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC)]);
+        } catch (Exception $e) {
+            echo json_encode(['sucesso' => false, 'mensagem' => $e->getMessage()]);
+        }
+        exit;
+
+    // Essa rota cadastra um cliente novo ou altera um existente, conforme venha ou não o id
+    case 'salvar_cliente':
+        if (empty($dados->nome) || empty($dados->cpf) || empty($dados->telefone) || empty($dados->data_nascimento)) {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'Preencha nome, CPF, telefone e nascimento.']);
+            exit;
+        }
+        try {
+            $campos = [
+                ':nome'            => trim($dados->nome),
+                ':cpf'             => $dados->cpf,
+                ':telefone'        => $dados->telefone,
+                ':data_nascimento' => $dados->data_nascimento
+            ];
+            if (!empty($dados->id_cliente)) {
+                $campos[':id'] = $dados->id_cliente;
+                $pdo->prepare("UPDATE cliente SET nome = :nome, cpf = :cpf, telefone = :telefone, data_nascimento = :data_nascimento WHERE id_cliente = :id")
+                    ->execute($campos);
+                echo json_encode(['sucesso' => true, 'mensagem' => 'Dados do cliente atualizados.']);
+            } else {
+                $pdo->prepare("INSERT INTO cliente (nome, cpf, telefone, data_nascimento) VALUES (:nome, :cpf, :telefone, :data_nascimento)")
+                    ->execute($campos);
+                echo json_encode(['sucesso' => true, 'mensagem' => 'Cliente cadastrado.']);
+            }
+        } catch (PDOException $e) {
+            // 23000 é a violação do índice único idx_cliente_cpf
+            $mensagem = $e->getCode() == 23000 ? 'Já existe um cliente com este CPF.' : mensagemErro($e);
+            echo json_encode(['sucesso' => false, 'mensagem' => $mensagem]);
+        }
+        exit;
+
+    // Essa rota exclui um cliente, desde que ele não tenha nenhuma hospedagem no histórico
+    case 'excluir_cliente':
+        if (empty($dados->id_cliente)) {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'Cliente não informado.']);
+            exit;
+        }
+        try {
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM locacao WHERE id_cliente = :id");
+            $stmt->execute([':id' => $dados->id_cliente]);
+            if ($stmt->fetchColumn() > 0) {
+                echo json_encode(['sucesso' => false, 'mensagem' => 'Este cliente tem hospedagens no histórico e não pode ser excluído.']);
+                exit;
+            }
+            $pdo->prepare("DELETE FROM cliente WHERE id_cliente = :id")->execute([':id' => $dados->id_cliente]);
+            echo json_encode(['sucesso' => true, 'mensagem' => 'Cliente excluído.']);
+        } catch (Exception $e) {
+            echo json_encode(['sucesso' => false, 'mensagem' => mensagemErro($e)]);
+        }
+        exit;
 }
 
 // ==========================================
 //   BARREIRA DE SEGURANÇA ADMINISTRATIVA
 // ==========================================
-if (!isset($_SESSION['nivel']) || $_SESSION['nivel'] !== 'admin') {
+if (!in_array($_SESSION['nivel'] ?? '', ['admin', 'gerente'])) {
     echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']);
+    exit;
+}
+
+// Preço da hora e criação, desativação ou reativação de quarto ficam só com o admin
+$soAdmin = ['atualizar_preco', 'adicionar_quarto', 'desativar_quarto', 'reativar_quarto'];
+if (in_array($acao, $soAdmin) && $_SESSION['nivel'] !== 'admin') {
+    echo json_encode(['sucesso' => false, 'mensagem' => 'Apenas o administrador pode fazer esta alteração.']);
     exit;
 }
 

@@ -179,8 +179,9 @@ DELIMITER ;
 -- =========================================================
 
 INSERT INTO usuario (nome, login, senha, nivel_acesso) VALUES
-('Anderson (Dono)', 'admin',    '1234', 'admin'),
-('João (Recepção)', 'recepcao', '1234', 'recepcao');
+('Anderson (Dono)', 'admin',    'abc123', 'admin'),
+('Carla (Gerente)', 'gerente',  'abc123', 'gerente'),
+('João (Recepção)', 'recepcao', 'abc123', 'recepcao');
 
 INSERT INTO categoria_quarto (codigo_categoria, nome_categoria, valor_hora) VALUES
 (1, 'Beliche Compartilhado', 30.00),

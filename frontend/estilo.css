@@ -1,16 +1,153 @@
-/* Ajustes que o Tailwind não cobre: seleção, foco e números das telas do hostel */
-::selection { background: #ddd6fe; color: #1e1b4b; }
+/* Fontes servidas pelo próprio projeto, sem depender de internet */
+@font-face { font-family: 'Barlow'; src: url('fontes/Barlow-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('fontes/Barlow-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('fontes/Barlow-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('fontes/Barlow-Bold.ttf') format('truetype'); font-weight: 700 800; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('fontes/BarlowCondensed-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('fontes/BarlowCondensed-Bold.ttf') format('truetype'); font-weight: 700 800; font-display: swap; }
 
-:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+:root {
+    --cobalto: #1d3f8f;
+    --cobalto-escuro: #142a57;
+    --gelo: #eef0f4;
+    --tinta: #172033;
+    --livre: #2e7d5b;
+    --ocupado: #b8322a;
+    --limpeza: #8f5f07; /* ocre escurecido para texto branco passar de 4,5:1 */
+}
 
-input { caret-color: #7c3aed; }
+html { -webkit-font-smoothing: antialiased; }
+body { background: var(--gelo); color: var(--tinta); font-family: 'Barlow', system-ui, sans-serif; }
 
-/* valores em reais e números de quarto alinham coluna a coluna */
+::selection { background: #b9cbf0; color: var(--cobalto-escuro); }
+:focus-visible { outline: 3px solid #8f5f07; outline-offset: 2px; border-radius: 6px; }
+input, textarea { caret-color: var(--cobalto); }
+::placeholder { color: #6b7489; }
+
+/* barra de rolagem no tom do sistema */
+* { scrollbar-width: thin; scrollbar-color: #b9c1d1 transparent; }
+
+/* valores em reais, CPFs e números alinham coluna a coluna */
 .num { font-variant-numeric: tabular-nums; }
 
-/* cartão de quarto: sobe um pouco no hover, sem animar quem pediu menos movimento */
-.cartao-quarto { transition: box-shadow .2s ease-out, transform .2s ease-out; }
-.cartao-quarto:hover { transform: translateY(-2px); box-shadow: 0 6px 18px -6px rgba(30, 27, 75, .25); }
+/* ===== Estrutura: barra lateral fixa e área de trabalho ===== */
+.menu-lateral {
+    position: fixed; inset: 0 auto 0 0; width: 15rem; z-index: 20;
+    display: flex; flex-direction: column;
+    background: var(--cobalto);
+    
+}
+.menu-lateral::after { content: ''; position: absolute; top: 6px; bottom: 6px; right: 6px; width: 2px; border-radius: 2px; background: rgba(255,255,255,.85); pointer-events: none; }
+.area-trabalho { margin-left: 15rem; min-height: 100vh; }
+@media (max-width: 767px) {
+    .menu-lateral { position: static; width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .menu-lateral nav { display: flex; gap: .25rem; padding-bottom: .75rem; }
+    .menu-lateral nav .item-menu { padding: .5rem .75rem; }
+    .menu-lateral > div { margin: 0 .75rem .75rem auto; }
+    .area-trabalho { margin-left: 0; }
+}
+
+.item-menu {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .7rem .9rem; border-radius: .7rem;
+    color: #d6e0f5; font-weight: 600; font-size: .98rem;
+    transition: background-color .15s ease-out, color .15s ease-out;
+}
+.item-menu:hover { background: rgba(255,255,255,.08); color: #fff; }
+.item-menu.ativo { background: #fff; color: var(--cobalto); box-shadow: 0 2px 6px -2px rgba(0,0,0,.35); }
+
+/* marca: uma plaquinha esmaltada com H */
+.placa-mini {
+    position: relative; display: grid; place-items: center; flex-shrink: 0;
+    width: 2.75rem; height: 2.25rem; border-radius: .55rem;
+    background: #fff; color: var(--cobalto);
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.35rem;
+}
+.placa-mini::before { content: ''; position: absolute; inset: 3px; border: 1.5px solid var(--cobalto); border-radius: .4rem; }
+
+/* ===== Placa esmaltada do quarto ===== */
+.cartao-quarto {
+    position: relative; display: flex; flex-direction: column; text-align: left;
+    border-radius: 1rem; background: #fff;
+    box-shadow: 0 1px 2px rgba(23,32,51,.06), 0 6px 16px -10px rgba(23,32,51,.25);
+    transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease-out;
+}
+.cartao-quarto:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(23,32,51,.08), 0 14px 26px -14px rgba(23,32,51,.4); }
+.cartao-quarto:active { transform: translateY(-1px); }
+
+.placa {
+    position: relative; margin: .6rem .6rem 0; padding: .9rem 1rem .85rem;
+    border-radius: .8rem; background: var(--cobalto); color: #fff;
+}
+/* o filete branco esmaltado por dentro da placa */
+.placa::before { content: ''; position: absolute; inset: 5px; border: 2px solid #fff; border-radius: .55rem; pointer-events: none; }
+.placa-num { display: block; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 3.4rem; line-height: 1; letter-spacing: .02em; }
+.placa-cat { display: flex; align-items: center; justify-content: center; min-height: 2.3em; line-height: 1.15; text-align: center; margin-top: .25rem; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #dbe5f8; }
+
+.tarja {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    margin: .55rem .6rem 0; padding: .4rem .7rem; border-radius: .5rem;
+    color: #fff; font-weight: 700; font-size: .9rem;
+    transform-origin: top center;
+}
+.tarja-livre   { background: var(--livre); }
+.tarja-ocupado { background: var(--ocupado); }
+.tarja-limpeza { background: var(--limpeza); }
+
+.detalhe-quarto { display: flex; flex-direction: column; flex: 1; padding: .6rem .9rem .85rem; font-size: .92rem; color: #46506a; }
+.acao-quarto { margin-top: auto; padding-top: .5rem; font-weight: 700; color: var(--cobalto); }
+.cartao-quarto:hover .acao-quarto { text-decoration: underline; text-underline-offset: 3px; }
+.detalhe-quarto strong { color: var(--tinta); }
+
+/* Movimento assinatura: o banco mudou o status, a tarja vira e a placa fica marcada até o próximo clique */
+.cartao-quarto.mudou { box-shadow: 0 0 0 3px var(--limpeza), 0 14px 26px -14px rgba(23,32,51,.4); }
+.cartao-quarto.mudou .tarja { animation: virar-tarja .7s cubic-bezier(.2,.8,.2,1) both; }
+.seta { width: 1rem; height: 1rem; display: inline-block; vertical-align: -2px; margin-left: .2rem; }
+.selo-mudou {
+    position: absolute; top: -.7rem; right: .8rem; z-index: 2;
+    padding: .15rem .55rem; border-radius: 999px;
+    background: var(--limpeza); color: #fff; font-size: .8rem; font-weight: 700;
+    box-shadow: 0 2px 6px -2px rgba(0,0,0,.35);
+}
+@keyframes virar-tarja {
+    0%   { transform: perspective(500px) rotateX(-90deg); opacity: .2; }
+    100% { transform: perspective(500px) rotateX(0); opacity: 1; }
+}
+
+/* contadores do topo: tarjas chapadas na cor do status */
+.contador { display: inline-flex; align-items: center; gap: .55rem; padding: .4rem .9rem .4rem .7rem; border-radius: .55rem; color: #fff; font-weight: 700; }
+.contador b { font-family: 'Barlow Condensed', sans-serif; font-size: 1.6rem; line-height: 1; }
+
+/* número de quarto em miniplaca e status em tarja pequena (painel e clientes) */
+.mini-placa { position: relative; display: inline-grid; place-items: center; min-width: 3.1rem; height: 2.1rem; padding: 0 .55rem; border-radius: .45rem; background: var(--cobalto); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.2rem; }
+.mini-placa::before { content: ''; position: absolute; inset: 3px; border: 1.5px solid #fff; border-radius: .3rem; }
+.tarja-mini { display: inline-block; padding: .2rem .6rem; border-radius: .4rem; color: #fff; font-weight: 700; font-size: .9rem; }
+
+/* campos e botões comuns */
+.campo {
+    width: 100%; padding: .65rem .8rem; border-radius: .6rem;
+    border: 1.5px solid #d3d8e2; background: #fff; color: var(--tinta); font-size: .98rem;
+    transition: border-color .15s ease-out, box-shadow .15s ease-out;
+}
+.campo:focus { outline: none; border-color: var(--cobalto); box-shadow: 0 0 0 3px rgba(29,63,143,.15); }
+.campo[readonly] { background: #f4f6f9; color: #5b647a; }
+.rotulo { display: block; margin-bottom: .3rem; font-size: .82rem; font-weight: 700; color: #3c465e; }
+
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem 1.1rem; border-radius: .65rem; font-weight: 700; transition: background-color .15s ease-out, transform .1s ease-out; }
+.botao:active { transform: scale(.98); }
+.botao:disabled { opacity: .5; cursor: not-allowed; }
+.botao-principal { background: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: #18367c; }
+.botao-secundario { background: #fff; color: var(--cobalto); box-shadow: inset 0 0 0 1.5px #b9cbf0; }
+.botao-secundario:hover { background: #eef3fc; }
+.botao-perigo { color: var(--ocupado); }
+.botao-perigo:hover { background: #fbeceb; }
+
+/* janelas (check-in, check-out, cliente) */
+.fundo-janela { background: rgba(13,27,56,.55); backdrop-filter: blur(2px); }
+.janela { animation: abrir-janela .22s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes abrir-janela { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
-    .cartao-quarto, .cartao-quarto:hover { transition: none; transform: none; }
+    .cartao-quarto, .cartao-quarto:hover, .janela, .cartao-quarto.mudou .tarja { transition: none; animation: none; transform: none; }
 }

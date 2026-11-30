@@ -1,19 +1,37 @@
 // ==========================================
-// CARREGAMENTO DOS QUARTOS (GRID)
+// CARREGAMENTO DOS QUARTOS (GRADE DE PLACAS)
 // ==========================================
-// Cor e ação de cada status, usadas no cartão do quarto
+// Classe da tarja e ação de cada status, usadas na placa do quarto
 const STATUS_QUARTO = {
-    'Livre':      { cor: '#22c55e', fundo: '#dcfce7', texto: '#15803d', acao: 'Fazer check-in' },
-    'Ocupado':    { cor: '#ef4444', fundo: '#fee2e2', texto: '#b91c1c', acao: 'Fazer check-out' },
-    'Em Limpeza': { cor: '#f59e0b', fundo: '#fef3c7', texto: '#92400e', acao: 'Liberar quarto' }
+    'Livre':      { tarja: 'tarja-livre',   acao: 'Fazer check-in' },
+    'Ocupado':    { tarja: 'tarja-ocupado', acao: 'Fazer check-out' },
+    'Em Limpeza': { tarja: 'tarja-limpeza', acao: 'Liberar quarto' }
 };
+
+// Último status visto de cada quarto, para destacar o que o banco mudou
+let statusAnterior = null;
 
 // Essa função formata um valor em reais no padrão brasileiro
 function emReais(valor) {
     return parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-// Essa função busca os quartos ativos e monta a grade da recepção
+// Essa função escapa texto vindo do banco antes de colocar no HTML
+function seguro(texto) {
+    const d = document.createElement('div');
+    d.textContent = texto ?? '';
+    return d.innerHTML;
+}
+
+// Essa função diz há quanto tempo o hóspede entrou, como "2h10"
+function tempoDesde(isoEntrada) {
+    const min = Math.max(0, Math.floor((Date.now() - new Date(isoEntrada.replace(' ', 'T'))) / 60000));
+    const h = Math.floor(min / 60), m = min % 60;
+    if (h >= 24) return `${Math.floor(h / 24)}d ${h % 24}h`;
+    return h > 0 ? `${h}h${String(m).padStart(2, '0')}` : `${m} min`;
+}
+
+// Essa função busca os quartos ativos e monta a grade de placas da recepção
 function carregarQuartos() {
     fetch('../backend/api.php?acao=buscar_quartos')
     .then(r => r.json())
@@ -22,24 +40,37 @@ function carregarQuartos() {
         const grid = document.getElementById('listaQuartos');
         grid.innerHTML = '';
         const contagem = { 'Livre': 0, 'Ocupado': 0, 'Em Limpeza': 0 };
+        const statusAtual = {};
 
         dados.quartos.forEach(q => {
             const st = STATUS_QUARTO[q.status_quarto] || STATUS_QUARTO['Em Limpeza'];
             if (q.status_quarto in contagem) contagem[q.status_quarto]++;
+            statusAtual[q.numero_quarto] = q.status_quarto;
+            const mudou = statusAnterior && statusAnterior[q.numero_quarto] && statusAnterior[q.numero_quarto] !== q.status_quarto;
+
+            let detalhe;
+            if (q.status_quarto === 'Ocupado' && q.hospede) {
+                detalhe = `<strong class="block truncate">${seguro(q.hospede)}</strong>
+                           <span class="num block">Entrou ${isoParaTexto(q.entrada).slice(0, 5)} às ${isoParaTexto(q.entrada).slice(11)}</span>
+                           <span class="num block">Há ${tempoDesde(q.entrada)}</span>`;
+            } else if (q.status_quarto === 'Livre') {
+                detalhe = `<span class="num block">${emReais(q.valor_hora)} por hora</span>`;
+            } else {
+                detalhe = `<span class="block">Aguardando a limpeza</span>`;
+            }
 
             const card = document.createElement('button');
             card.type = 'button';
-            card.className = 'cartao-quarto group flex flex-col justify-start bg-white rounded-2xl text-left p-4 shadow-sm border border-stone-200/70 focus-visible:outline-violet-600';
-            card.style.borderTop = `4px solid ${st.cor}`;
+            card.className = 'cartao-quarto' + (mudou ? ' mudou' : '');
             card.setAttribute('aria-label', `Quarto ${q.numero_quarto}, ${q.status_quarto}. ${st.acao}`);
             card.innerHTML = `
-                <div class="flex items-start justify-between gap-2">
-                    <span class="num text-3xl font-extrabold text-stone-900 leading-none">${q.numero_quarto}</span>
-                    <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold" style="background:${st.fundo};color:${st.texto}">${q.status_quarto}</span>
-                </div>
-                <p class="mt-3 text-sm text-stone-600">${q.nome_categoria}</p>
-                <p class="num text-sm font-semibold text-violet-700 mb-3">${emReais(q.valor_hora)} por hora</p>
-                <p class="mt-auto pt-3 border-t border-stone-100 text-xs font-semibold text-stone-500 group-hover:text-violet-700 group-focus-visible:text-violet-700 transition-colors">${st.acao}</p>
+                ${mudou ? '<span class="selo-mudou">Mudou agora</span>' : ''}
+                <span class="placa">
+                    <span class="placa-num num">${q.numero_quarto}</span>
+                    <span class="placa-cat">${seguro(q.nome_categoria)}</span>
+                </span>
+                <span class="tarja ${st.tarja}">${q.status_quarto}</span>
+                <span class="detalhe-quarto">${detalhe}<span class="acao-quarto">${st.acao}<svg class="seta" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
             `;
 
             card.addEventListener('click', () => {
@@ -51,12 +82,84 @@ function carregarQuartos() {
             grid.appendChild(card);
         });
 
+        statusAnterior = statusAtual;
         document.getElementById('contLivre').innerText    = contagem['Livre'];
         document.getElementById('contOcupado').innerText  = contagem['Ocupado'];
         document.getElementById('contLimpeza').innerText  = contagem['Em Limpeza'];
     })
     .catch(e => console.error('Erro ao buscar quartos:', e));
 }
+
+// O destaque "Mudou agora" some no próximo clique em qualquer lugar da tela
+document.addEventListener('pointerdown', () => {
+    document.querySelectorAll('.cartao-quarto.mudou').forEach(c => {
+        c.classList.remove('mudou');
+        c.querySelector('.selo-mudou')?.remove();
+    });
+}, true);
+
+// Relógio do topo da recepção
+function atualizarRelogio() {
+    const d = new Date();
+    document.getElementById('relogioData').innerText = d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+    document.getElementById('relogioHora').innerText = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+atualizarRelogio();
+setInterval(atualizarRelogio, 15000);
+
+// Mensagens de retorno das janelas, nas cores de status
+function mostrarMensagem(id, ok, texto) {
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.style.color = ok ? 'var(--livre)' : 'var(--ocupado)';
+    el.innerText = texto;
+}
+
+// ==========================================
+// BUSCA DE CLIENTE CADASTRADO NO CHECK-IN
+// ==========================================
+let clientesCache = null;
+
+// Essa função carrega a lista de clientes uma vez e guarda para a busca
+function carregarClientes() {
+    if (clientesCache) return Promise.resolve(clientesCache);
+    return fetch('../backend/api.php?acao=listar_clientes')
+        .then(r => r.json())
+        .then(d => (clientesCache = d.sucesso ? d.clientes : []));
+}
+
+// Essa função preenche o formulário de check-in com o cliente escolhido
+function escolherCliente(c) {
+    document.getElementById('nome').value = c.nome;
+    document.getElementById('cpf').value = c.cpf;
+    document.getElementById('telefone').value = c.telefone;
+    document.getElementById('data_nascimento').value = isoParaTexto(c.data_nascimento + ' 00:00').slice(0, 10);
+    document.getElementById('buscaCliente').value = c.nome;
+    document.getElementById('resultadosCliente').classList.add('hidden');
+    const aviso = document.getElementById('avisoCliente');
+    aviso.style.color = 'var(--livre)';
+    aviso.innerText = `Cliente cadastrado, ${c.hospedagens} hospedagem(ns) anterior(es). Confira os dados abaixo.`;
+}
+
+document.getElementById('buscaCliente').addEventListener('input', function () {
+    const termo = this.value.trim().toLowerCase();
+    const lista = document.getElementById('resultadosCliente');
+    if (termo.length < 2) { lista.classList.add('hidden'); return; }
+    carregarClientes().then(clientes => {
+        const digitos = termo.replace(/\D/g, '');
+        const achados = clientes.filter(c =>
+            c.nome.toLowerCase().includes(termo) || (digitos && c.cpf.replace(/\D/g, '').includes(digitos))
+        ).slice(0, 6);
+        lista.innerHTML = achados.length
+            ? achados.map((c, i) => `<li role="option" data-i="${i}" class="cursor-pointer px-4 py-2.5 hover:bg-[#eef3fc] ${c.quarto_atual ? 'opacity-50' : ''}">
+                    <span class="font-semibold">${seguro(c.nome)}</span>
+                    <span class="num block text-sm text-[#5b647a]">${c.cpf}${c.quarto_atual ? ' · hospedado no quarto ' + c.quarto_atual : ''}</span></li>`).join('')
+            : '<li class="px-4 py-3 text-[#5b647a]">Nenhum cliente encontrado. Preencha os dados abaixo.</li>';
+        lista.classList.remove('hidden');
+        lista.querySelectorAll('li[data-i]').forEach(li =>
+            li.addEventListener('click', () => escolherCliente(achados[li.dataset.i])));
+    });
+});
 
 // Esc fecha o modal aberto
 document.addEventListener('keydown', e => {
@@ -146,7 +249,7 @@ document.getElementById('telefone').addEventListener('input', function(e) {
 function abrirModal(numeroQuarto) {
     document.getElementById('modalCheckin').classList.remove('hidden');
     document.getElementById('tituloModal').innerText = `Check-in no quarto ${numeroQuarto}`;
-    setTimeout(() => document.getElementById('nome').focus(), 0);
+    setTimeout(() => document.getElementById('buscaCliente').focus(), 0);
     document.getElementById('quarto_selecionado').value = numeroQuarto;
     document.getElementById('mensagemModal').classList.add('hidden');
 
@@ -157,6 +260,11 @@ function fecharModal() {
     document.getElementById('modalCheckin').classList.add('hidden');
     document.getElementById('formCheckin').reset();
     document.getElementById('mensagemModal').classList.add('hidden');
+    document.getElementById('resultadosCliente').classList.add('hidden');
+    const aviso = document.getElementById('avisoCliente');
+    aviso.style.color = '';
+    aviso.innerText = 'Não achou? Preencha os dados abaixo e o cliente é cadastrado no check-in.';
+    clientesCache = null;
     document.getElementById('data_hora_saida_estimada').value = '';
 }
 
@@ -189,11 +297,11 @@ document.getElementById('formCheckin').addEventListener('submit', function(e) {
         const el = document.getElementById('mensagemModal');
         el.classList.remove('hidden');
         if (resp.sucesso) {
-            el.style.color = '#16a34a';
+            el.style.color = 'var(--livre)';
             el.innerText = resp.mensagem;
             setTimeout(() => { fecharModal(); carregarQuartos(); }, 1400);
         } else {
-            el.style.color = '#dc2626';
+            el.style.color = 'var(--ocupado)';
             el.innerText = resp.mensagem;
         }
     });
@@ -237,7 +345,7 @@ function abrirModalCheckout(numeroQuarto) {
         } else {
             const el = document.getElementById('mensagemCheckout');
             el.classList.remove('hidden');
-            el.style.color = '#dc2626';
+            el.style.color = 'var(--ocupado)';
             el.innerText = dados.mensagem;
         }
     });
@@ -278,7 +386,7 @@ function confirmarCheckout() {
     if (!saidaISO) {
         const el = document.getElementById('mensagemCheckout');
         el.classList.remove('hidden');
-        el.style.color = '#dc2626';
+        el.style.color = 'var(--ocupado)';
         el.innerText = 'Informe a data e hora de saída no formato DD/MM/AAAA HH:MM.';
         return;
     }
@@ -299,11 +407,11 @@ function confirmarCheckout() {
         const el = document.getElementById('mensagemCheckout');
         el.classList.remove('hidden');
         if (dados.sucesso) {
-            el.style.color = '#16a34a';
+            el.style.color = 'var(--livre)';
             el.innerText = dados.mensagem;
             setTimeout(() => { fecharModalCheckout(); carregarQuartos(); }, 1400);
         } else {
-            el.style.color = '#dc2626';
+            el.style.color = 'var(--ocupado)';
             el.innerText = dados.mensagem;
         }
     });
@@ -322,7 +430,7 @@ function cancelarCheckin() {
     .then(dados => {
         const el = document.getElementById('mensagemCheckout');
         el.classList.remove('hidden');
-        el.style.color = dados.sucesso ? '#16a34a' : '#dc2626';
+        el.style.color = dados.sucesso ? 'var(--livre)' : 'var(--ocupado)';
         el.innerText = dados.mensagem;
         if (dados.sucesso) setTimeout(() => { fecharModalCheckout(); carregarQuartos(); }, 1400);
     });
@@ -359,7 +467,7 @@ function confirmarLimpeza() {
         } else {
             const el = document.getElementById('mensagemLimpeza');
             el.classList.remove('hidden');
-            el.style.color = '#dc2626';
+            el.style.color = 'var(--ocupado)';
             el.innerText = dados.mensagem;
         }
     });

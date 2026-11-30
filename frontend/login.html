@@ -3,51 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acesso — Hostel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="estilo.css">
+    <title>Entrar · Hostel</title>
+    <script src="tailwind.js"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { cobalto: '#1d3f8f', gelo: '#eef0f4' }, fontFamily: { sans: ['Barlow', 'system-ui', 'sans-serif'], placa: ['"Barlow Condensed"', 'Barlow', 'sans-serif'] } } } };
+    </script>
+    <link rel="stylesheet" href="estilo.css?v=3">
 </head>
-<body class="min-h-screen flex items-center justify-center" style="background-color:#f5f3ff;">
+<body class="min-h-screen grid grid-rows-[minmax(100vh,auto)] md:grid-cols-[1.1fr_1fr]">
 
-    <div class="w-full max-w-sm px-4">
-
-        <div class="text-center mb-8">
-            <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color:#1e1b4b;">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-violet-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
-                </svg>
+    <!-- Lado da marca: a placa esmaltada do Hostel -->
+    <section class="hidden md:flex min-h-screen flex-col justify-between bg-cobalto px-14 py-12 text-white">
+        <p class="text-violet-200 font-semibold tracking-wide">Banco de Dados II · Seminário II</p>
+        <div>
+            <div class="placa inline-block !m-0 px-12 py-8">
+                <span class="placa-num" style="font-size:5.5rem">HOSTEL</span>
+                <span class="placa-cat" style="font-size:1rem">Recepção · Quartos por hora</span>
             </div>
-            <h1 class="text-3xl font-bold" style="color:#1e1b4b;">Hostel</h1>
-            <p class="text-violet-600 text-sm mt-1 tracking-wide">Sistema de Gestão de Quartos</p>
+            <p class="mt-8 max-w-md text-lg text-[#dbe5f8]">Check-in, check-out, limpeza e caixa, com as regras do quarto guardadas no próprio banco de dados.</p>
         </div>
+        <p class="text-sm text-violet-200">Hostel &copy; 2026</p>
+    </section>
 
-        <div class="bg-white rounded-2xl shadow-md border border-violet-100 p-8">
-            <h2 class="text-lg font-bold text-stone-800 mb-6">Entrar no sistema</h2>
+    <!-- Formulário de acesso -->
+    <main class="flex min-h-screen items-center justify-center px-6 py-12">
+        <div class="w-full max-w-sm">
+            <div class="md:hidden mb-8 text-center">
+                <span class="placa-mini mx-auto" style="width:4rem;height:3.2rem;font-size:2rem">H</span>
+                <p class="mt-3 font-placa text-3xl font-bold text-cobalto">Hostel</p>
+            </div>
+            <h1 class="font-placa text-4xl font-bold text-[#172033]">Entrar</h1>
+            <p class="mt-1 mb-8 text-[#5b647a]">Use o seu usuário da recepção, gerência ou administração.</p>
 
-            <form id="formLogin" autocomplete="off">
-                <div class="mb-4">
-                    <label for="login" class="block text-sm font-medium text-stone-600 mb-1.5">Usuário</label>
-                    <input type="text" id="login"
-                        class="w-full px-4 py-3 border border-stone-200 rounded-xl text-stone-800 bg-stone-50 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:bg-white transition"
-                        placeholder="Seu usuário" autocomplete="username" autofocus required>
+            <form id="formLogin" autocomplete="off" class="space-y-5">
+                <div>
+                    <label for="login" class="rotulo">Usuário</label>
+                    <input type="text" id="login" class="campo py-3" placeholder="recepcao, gerente ou admin" autocomplete="username" autofocus required>
                 </div>
-                <div class="mb-7">
-                    <label for="senha" class="block text-sm font-medium text-stone-600 mb-1.5">Senha</label>
-                    <input type="password" id="senha"
-                        class="w-full px-4 py-3 border border-stone-200 rounded-xl text-stone-800 bg-stone-50 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:bg-white transition"
-                        placeholder="Sua senha" autocomplete="current-password" required>
+                <div>
+                    <label for="senha" class="rotulo">Senha</label>
+                    <input type="password" id="senha" class="campo py-3" placeholder="Sua senha" autocomplete="current-password" required>
                 </div>
-                <button type="submit"
-                    class="w-full text-white font-semibold py-3 rounded-xl transition duration-200 active:scale-[.98] bg-violet-600 hover:bg-violet-700 disabled:opacity-70 disabled:cursor-wait">
-                    Entrar
-                </button>
+                <button type="submit" class="botao botao-principal w-full py-3.5 text-lg disabled:cursor-wait">Entrar</button>
             </form>
 
-            <div id="mensagem" class="mt-4 text-center text-sm font-medium hidden"></div>
+            <div id="mensagem" class="mt-4 text-center font-semibold hidden" role="alert"></div>
         </div>
-
-        <p class="text-center text-xs text-stone-400 mt-6">Hostel &copy; 2026</p>
-    </div>
+    </main>
 
     <script>
         document.getElementById('formLogin').addEventListener('submit', function(e) {
@@ -69,11 +71,11 @@
                 const el = document.getElementById('mensagem');
                 el.classList.remove('hidden');
                 if (dados.sucesso) {
-                    el.className = 'mt-4 text-center text-sm font-medium text-green-600';
+                    el.className = 'mt-4 text-center font-semibold'; el.style.color = 'var(--livre)';
                     el.innerText = 'Redirecionando...';
                     setTimeout(() => { window.location.href = 'recepcao.php'; }, 800);
                 } else {
-                    el.className = 'mt-4 text-center text-sm font-medium text-red-500';
+                    el.className = 'mt-4 text-center font-semibold'; el.style.color = 'var(--ocupado)';
                     el.innerText = dados.mensagem;
                     btn.disabled = false;
                     btn.innerText = 'Entrar';

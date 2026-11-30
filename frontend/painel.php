@@ -1,6 +1,9 @@
 <?php
 session_start();
-if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
+$tituloPagina = 'Painel gerencial';
+$paginaAtual = 'painel';
+$ehAdmin = ($_SESSION['nivel'] ?? '') === 'admin';
+if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', 'gerente'])) {
     header("Location: recepcao.php");
     exit;
 }
@@ -8,41 +11,22 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Gerencial — Hostel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="estilo.css">
+    <?php include '_head.php'; ?>
 </head>
-<body class="min-h-screen" style="background-color:#f5f3ff;">
+<body>
+    <?php include '_menu.php'; ?>
 
-    <!-- NAVBAR -->
-    <header class="sticky top-0 z-10 shadow-lg" style="background-color:#1e1b4b;">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background-color:#7c3aed;">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-violet-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-white font-bold text-base leading-tight">Hostel</h1>
-                    <p class="text-violet-300 text-xs whitespace-nowrap">Painel gerencial</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-3 sm:gap-4">
-                <button onclick="abrirModalHistorico()"
-                    class="text-sm font-medium px-3 py-1.5 rounded-lg transition text-white bg-violet-600 hover:bg-violet-700">
-                    Relatório<span class="hidden sm:inline"> de locações</span>
-                </button>
-                <a href="recepcao.php" class="text-violet-200 hover:text-violet-100 text-sm font-medium transition">Recepção</a>
-                <a href="logout.php" class="text-violet-200 hover:text-white text-sm font-medium transition">Sair</a>
-            </div>
+    <div class="area-trabalho">
+    <div class="mx-auto max-w-[1180px] px-6 pt-8 lg:px-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="font-placa text-4xl font-bold text-[#172033] leading-none">Painel gerencial</h1>
+            <p class="mt-1.5 text-[#5b647a]">Caixa do turno, preços por categoria, quartos e relatórios.</p>
         </div>
-    </header>
+        <button onclick="abrirModalHistorico()" class="botao botao-secundario">Relatório de locações</button>
+    </div>
 
     <!-- CONTEÚDO -->
-    <main class="max-w-7xl mx-auto px-4 py-8">
+    <main class="mx-auto max-w-[1180px] px-6 py-6 lg:px-10">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             <!-- COLUNA ESQUERDA: Faturamento + Categorias -->
@@ -50,8 +34,8 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
 
                 <!-- Card Faturamento -->
                 <div class="bg-white rounded-2xl shadow-sm border border-violet-100 p-6">
-                    <h3 class="text-sm font-bold text-stone-700 uppercase tracking-wide mb-1">Faturamento do turno</h3>
-                    <p id="valorFaturamento" class="num text-4xl font-extrabold text-violet-900 mb-5">R$ 0,00</p>
+                    <h3 class="font-placa text-2xl font-bold text-[#172033] mb-1">Faturamento do turno</h3>
+                    <p id="valorFaturamento" class="num font-placa text-5xl font-bold text-cobalto mb-5">R$ 0,00</p>
                     <div class="flex flex-col gap-2">
                         <button onclick="abrirModalCaixa()"
                             class="w-full text-white font-semibold py-2.5 rounded-xl transition text-sm bg-violet-600 hover:bg-violet-700">
@@ -70,13 +54,14 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
 
                 <!-- Card Categorias -->
                 <div class="bg-white rounded-2xl shadow-sm border border-violet-100 p-6">
-                    <h3 class="text-sm font-bold text-stone-700 uppercase tracking-wide mb-4">Gestão de Preços</h3>
+                    <h3 class="font-placa text-2xl font-bold text-[#172033] mb-3">Preço da hora</h3>
+                    <?php if (!$ehAdmin): ?><p class="mb-3 text-sm text-[#5b647a]">Somente o administrador altera os preços.</p><?php endif; ?>
                     <div id="mensagemPrecos" class="text-center text-sm font-medium mb-2 hidden"></div>
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="border-b border-stone-100">
-                                <th class="text-left py-2 text-xs text-stone-500 font-semibold uppercase">Categoria</th>
-                                <th class="text-right py-2 text-xs text-stone-500 font-semibold uppercase">Novo R$/h</th>
+                                <th class="text-left py-2 text-sm text-[#5b647a] font-bold">Categoria</th>
+                                <th class="text-right py-2 text-sm text-[#5b647a] font-bold"><?= $ehAdmin ? "Novo R$/h" : "R$/h" ?></th>
                                 <th class="py-2"></th>
                             </tr>
                         </thead>
@@ -91,20 +76,21 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
                 <!-- Card Quartos Ativos -->
                 <div class="bg-white rounded-2xl shadow-sm border border-violet-100 p-6">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-sm font-bold text-stone-700 uppercase tracking-wide">Gestão de Quartos</h3>
-                        <button onclick="abrirModalNovoQuarto()"
-                            class="text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition bg-violet-600 hover:bg-violet-700">
-                            + Novo quarto
-                        </button>
+                        <h3 class="font-placa text-2xl font-bold text-[#172033]">Quartos</h3>
+                        <?php if ($ehAdmin): ?><button onclick="abrirModalNovoQuarto()"
+                            class="botao botao-principal py-2 px-3.5 text-sm">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            Novo quarto
+                        </button><?php endif; ?>
                     </div>
-                    <div class="overflow-x-auto max-h-80 overflow-y-auto">
+                    <div class="overflow-x-auto">
                         <table class="w-full text-sm">
-                            <thead class="sticky top-0 bg-white">
+                            <thead>
                                 <tr class="border-b border-stone-100">
-                                    <th class="text-left py-2 px-3 text-xs text-stone-500 font-semibold uppercase">Nº</th>
-                                    <th class="hidden sm:table-cell text-left py-2 px-3 text-xs text-stone-500 font-semibold uppercase">Categoria</th>
-                                    <th class="text-left py-2 px-3 text-xs text-stone-500 font-semibold uppercase">Status</th>
-                                    <th class="text-left py-2 px-3 text-xs text-stone-500 font-semibold uppercase">Ações</th>
+                                    <th class="text-left py-2 px-3 text-sm text-[#5b647a] font-bold">Nº</th>
+                                    <th class="hidden sm:table-cell text-left py-2 px-3 text-sm text-[#5b647a] font-bold">Categoria</th>
+                                    <th class="text-left py-2 px-3 text-sm text-[#5b647a] font-bold">Status</th>
+                                    <th class="text-left py-2 px-3 text-sm text-[#5b647a] font-bold">Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="tabelaQuartos"></tbody>
@@ -113,15 +99,15 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
                 </div>
 
                 <!-- Card Quartos Inativos -->
-                <div id="cardInativos" class="hidden bg-white rounded-2xl shadow-sm border border-red-100 p-6">
-                    <h3 class="text-sm font-bold text-red-600 uppercase tracking-wide mb-4">Quartos Desativados</h3>
+                <div id="cardInativos" class="hidden bg-white rounded-2xl shadow-sm border border-violet-100 p-6">
+                    <h3 class="font-placa text-2xl font-bold text-[#172033] mb-3">Quartos desativados</h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
                             <thead>
                                 <tr class="border-b border-stone-100">
-                                    <th class="text-left py-2 px-3 text-xs text-stone-500 font-semibold uppercase">Nº</th>
-                                    <th class="text-left py-2 px-3 text-xs text-stone-500 font-semibold uppercase">Categoria</th>
-                                    <th class="text-center py-2 px-3 text-xs text-stone-500 font-semibold uppercase">Ação</th>
+                                    <th class="text-left py-2 px-3 text-sm text-[#5b647a] font-bold">Nº</th>
+                                    <th class="text-left py-2 px-3 text-sm text-[#5b647a] font-bold">Categoria</th>
+                                    <th class="text-center py-2 px-3 text-sm text-[#5b647a] font-bold">Ação</th>
                                 </tr>
                             </thead>
                             <tbody id="tabelaInativos"></tbody>
@@ -132,14 +118,15 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
             </div>
         </div>
     </main>
+    </div>
 
     <!-- ============================================ -->
     <!-- MODAL: FECHAR CAIXA                          -->
     <!-- ============================================ -->
-    <div id="modalFecharCaixa" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color:rgba(0,0,0,0.65);">
+    <div id="modalFecharCaixa" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm text-center p-8">
-            <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <div class="w-14 h-14 bg-violet-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-violet-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                 </svg>
             </div>
@@ -157,7 +144,7 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
     <!-- ============================================ -->
     <!-- MODAL: HISTÓRICO DIÁRIO                      -->
     <!-- ============================================ -->
-    <div id="modalHistoricoCaixa" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color:rgba(0,0,0,0.65);">
+    <div id="modalHistoricoCaixa" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
                 <h2 class="text-lg font-bold text-stone-800">Fechamentos Diários</h2>
@@ -169,9 +156,9 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="border-b border-stone-100">
-                            <th class="text-left py-2 text-xs text-stone-500 font-semibold uppercase">Data</th>
-                            <th class="text-center py-2 text-xs text-stone-500 font-semibold uppercase">Locações</th>
-                            <th class="text-right py-2 text-xs text-stone-500 font-semibold uppercase">Total</th>
+                            <th class="text-left py-2 text-sm text-[#5b647a] font-bold">Data</th>
+                            <th class="text-center py-2 text-sm text-[#5b647a] font-bold">Locações</th>
+                            <th class="text-right py-2 text-sm text-[#5b647a] font-bold">Total</th>
                         </tr>
                     </thead>
                     <tbody id="tabelaHistoricoCaixaBody"></tbody>
@@ -183,7 +170,7 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
     <!-- ============================================ -->
     <!-- MODAL: HISTÓRICO MENSAL                      -->
     <!-- ============================================ -->
-    <div id="modalHistoricoMes" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color:rgba(0,0,0,0.65);">
+    <div id="modalHistoricoMes" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
                 <h2 class="text-lg font-bold text-stone-800">Fechamento mensal</h2>
@@ -195,9 +182,9 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="border-b border-stone-100">
-                            <th class="text-left py-2 text-xs text-stone-500 font-semibold uppercase">Mês/Ano</th>
-                            <th class="text-center py-2 text-xs text-stone-500 font-semibold uppercase">Locações</th>
-                            <th class="text-right py-2 text-xs text-stone-500 font-semibold uppercase">Faturamento</th>
+                            <th class="text-left py-2 text-sm text-[#5b647a] font-bold">Mês/Ano</th>
+                            <th class="text-center py-2 text-sm text-[#5b647a] font-bold">Locações</th>
+                            <th class="text-right py-2 text-sm text-[#5b647a] font-bold">Faturamento</th>
                         </tr>
                     </thead>
                     <tbody id="tabelaHistoricoMesBody"></tbody>
@@ -209,7 +196,7 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
     <!-- ============================================ -->
     <!-- MODAL: HISTÓRICO DE LOCAÇÕES                 -->
     <!-- ============================================ -->
-    <div id="modalHistorico" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color:rgba(0,0,0,0.65);">
+    <div id="modalHistorico" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
                 <h2 class="text-lg font-bold text-stone-800">Histórico de Locações</h2>
@@ -221,11 +208,11 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="border-b border-stone-100">
-                            <th class="text-left py-2 text-xs text-stone-500 font-semibold uppercase">Cliente</th>
-                            <th class="text-center py-2 text-xs text-stone-500 font-semibold uppercase">Quarto</th>
-                            <th class="text-left py-2 text-xs text-stone-500 font-semibold uppercase">Entrada</th>
-                            <th class="text-left py-2 text-xs text-stone-500 font-semibold uppercase">Saída</th>
-                            <th class="text-right py-2 text-xs text-stone-500 font-semibold uppercase">Total</th>
+                            <th class="text-left py-2 text-sm text-[#5b647a] font-bold">Cliente</th>
+                            <th class="text-center py-2 text-sm text-[#5b647a] font-bold">Quarto</th>
+                            <th class="text-left py-2 text-sm text-[#5b647a] font-bold">Entrada</th>
+                            <th class="text-left py-2 text-sm text-[#5b647a] font-bold">Saída</th>
+                            <th class="text-right py-2 text-sm text-[#5b647a] font-bold">Total</th>
                         </tr>
                     </thead>
                     <tbody id="tabelaHistoricoBody"></tbody>
@@ -237,7 +224,7 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
     <!-- ============================================ -->
     <!-- MODAL: NOVO QUARTO                           -->
     <!-- ============================================ -->
-    <div id="modalNovoQuarto" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color:rgba(0,0,0,0.65);">
+    <div id="modalNovoQuarto" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
                 <h2 class="text-lg font-bold text-stone-800">Adicionar Quarto</h2>
@@ -268,7 +255,7 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
     <!-- ============================================ -->
     <!-- MODAL: EDITAR QUARTO                         -->
     <!-- ============================================ -->
-    <div id="modalEditarQuarto" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color:rgba(0,0,0,0.65);">
+    <div id="modalEditarQuarto" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
                 <h2 class="text-lg font-bold text-stone-800">Alterar Categoria — Quarto <span id="tituloEdicaoQuarto"></span></h2>
@@ -293,6 +280,8 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
     </div>
 
     <script>
+        // Só o administrador vê os controles de preço e de criar, desativar ou reativar quarto
+        const EH_ADMIN = <?= $ehAdmin ? 'true' : 'false' ?>;
         // Esc fecha o modal que estiver aberto
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') document.querySelectorAll('[role="dialog"]:not(.hidden)').forEach(m => m.classList.add('hidden'));
@@ -324,12 +313,12 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
                         <tr class="border-b border-stone-50">
                             <td class="py-2.5 text-stone-700 font-medium">${cat.nome_categoria}</td>
                             <td class="py-2.5 text-right">
-                                <input type="number" step="0.01" class="w-20 px-2 py-1 border border-stone-200 rounded-lg text-sm text-right focus:outline-none focus:ring-1 focus:ring-violet-400"
-                                    id="preco_${cat.codigo_categoria}" value="${cat.valor_hora}">
+                                ${EH_ADMIN ? `<input type="number" step="0.01" class="w-20 px-2 py-1 border border-stone-200 rounded-lg text-sm text-right focus:outline-none focus:ring-1 focus:ring-violet-400"
+                                    id="preco_${cat.codigo_categoria}" value="${cat.valor_hora}">` : `<span class="num font-semibold">R$ ${parseFloat(cat.valor_hora).toFixed(2).replace('.', ',')}</span>`}
                             </td>
                             <td class="py-2.5 pl-2">
-                                <button onclick="atualizarPreco(${cat.codigo_categoria})"
-                                    class="text-xs text-white px-2.5 py-1 rounded-lg font-semibold bg-violet-600 hover:bg-violet-700">Salvar</button>
+                                ${EH_ADMIN ? `<button onclick="atualizarPreco(${cat.codigo_categoria})"
+                                    class="text-xs text-white px-2.5 py-1 rounded-lg font-semibold bg-violet-600 hover:bg-violet-700">Salvar</button>` : ''}
                             </td>
                         </tr>`;
                     const opt = `<option value="${cat.codigo_categoria}">${cat.nome_categoria}</option>`;
@@ -356,18 +345,15 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
                 tbody.innerHTML = '';
                 if (!dados.sucesso) return;
                 dados.quartos.forEach(q => {
-                    const sc = q.status_quarto === 'Livre' ? 'background:#dcfce7;color:#15803d' :
-                               q.status_quarto === 'Ocupado' ? 'background:#fee2e2;color:#b91c1c' : 'background:#fef3c7;color:#92400e';
+                    const tarja = q.status_quarto === 'Livre' ? 'tarja-livre' : q.status_quarto === 'Ocupado' ? 'tarja-ocupado' : 'tarja-limpeza';
                     tbody.innerHTML += `
-                        <tr class="border-b border-stone-50 hover:bg-stone-50">
-                            <td class="py-2.5 px-3 font-bold text-stone-800 num">${q.numero_quarto}</td>
-                            <td class="hidden sm:table-cell py-2.5 px-3 text-stone-500 text-xs">${q.nome_categoria}</td>
-                            <td class="py-2.5 px-3"><span class="rounded-full px-2.5 py-0.5 text-xs font-bold" style="${sc}">${q.status_quarto}</span></td>
-                            <td class="py-2.5 px-3 text-left">
-                                <button onclick="abrirModalEditarQuarto(${q.numero_quarto})"
-                                    class="whitespace-nowrap my-0.5 text-xs font-semibold px-2.5 py-1 rounded-lg mr-1 text-violet-800 bg-violet-50 hover:bg-violet-100 transition">Alterar categoria</button>
-                                ${q.status_quarto === 'Livre' ? `<button onclick="confirmarDesativar(${q.numero_quarto})"
-                                    class="whitespace-nowrap my-0.5 text-xs font-semibold px-2.5 py-1 rounded-lg text-red-700 hover:bg-red-50 transition">Desativar</button>` : ''}
+                        <tr class="border-b border-[#eef0f4] last:border-0">
+                            <td class="py-2.5 px-3"><span class="mini-placa num">${q.numero_quarto}</span></td>
+                            <td class="hidden sm:table-cell py-2.5 px-3 text-[#46506a]">${q.nome_categoria}</td>
+                            <td class="py-2.5 px-3"><span class="tarja-mini ${tarja}">${q.status_quarto}</span></td>
+                            <td class="py-2.5 px-3 text-left whitespace-nowrap">
+                                <button onclick="abrirModalEditarQuarto(${q.numero_quarto})" class="botao botao-secundario py-1.5 px-3 text-sm">Alterar categoria</button>
+                                ${EH_ADMIN && q.status_quarto === 'Livre' ? `<button onclick="confirmarDesativar(${q.numero_quarto})" class="botao py-1.5 px-3 text-sm text-[#46506a] hover:bg-[#eef0f4]">Desativar</button>` : ''}
                             </td>
                         </tr>`;
                 });
@@ -510,11 +496,11 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
                     card.classList.remove('hidden');
                     dados.quartos.forEach(q => {
                         tbody.innerHTML += `<tr class="border-b border-stone-50">
-                            <td class="py-2.5 px-3 font-bold text-stone-800 num">${q.numero_quarto}</td>
-                            <td class="py-2.5 px-3 text-stone-500 text-xs">${q.nome_categoria}</td>
+                            <td class="py-2.5 px-3"><span class="mini-placa num">${q.numero_quarto}</span></td>
+                            <td class="py-2.5 px-3 text-[#46506a]">${q.nome_categoria}</td>
                             <td class="py-2.5 px-3 text-center">
-                                <button onclick="reativarQuarto(${q.numero_quarto})"
-                                    class="text-xs font-semibold px-2.5 py-1 rounded-lg text-violet-800 bg-violet-50 hover:bg-violet-100 transition">Reativar</button>
+                                ${EH_ADMIN ? `<button onclick="reativarQuarto(${q.numero_quarto})"
+                                    class="botao botao-secundario py-1.5 px-3 text-sm">Reativar</button>` : '<span class="text-sm text-[#6b7489]">Só o admin reativa</span>'}
                             </td>
                         </tr>`;
                     });
@@ -567,7 +553,7 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['nivel'] !== 'admin') {
     <div id="toastPainel" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-lg" style="min-width:220px;text-align:center;"></div>
 
     <!-- MODAL: CONFIRMAR DESATIVAÇÃO -->
-    <div id="modalConfirmDesativar" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color:rgba(0,0,0,0.65);">
+    <div id="modalConfirmDesativar" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm text-center px-6 py-7">
             <p class="text-stone-800 font-bold text-lg mb-1">Desativar Quarto <span id="numQuartoConfirm"></span>?</p>
             <p class="text-stone-500 text-sm mb-6">O histórico de locações será preservado.</p>
