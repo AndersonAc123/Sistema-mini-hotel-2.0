@@ -81,6 +81,7 @@ function abrirCliente(id) {
     document.getElementById('cliCpf').value = c ? c.cpf : '';
     document.getElementById('cliTelefone').value = c ? c.telefone : '';
     document.getElementById('cliNascimento').value = c ? dataBR(c.data_nascimento) : '';
+    document.getElementById('cliPlaca').value = c && c.ultima_placa ? c.ultima_placa : '';
     document.getElementById('mensagemCliente').classList.add('hidden');
     document.getElementById('modalCliente').classList.remove('hidden');
     setTimeout(() => document.getElementById('cliNome').focus(), 0);

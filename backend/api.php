@@ -209,7 +209,10 @@ switch ($acao) {
             $sql = "SELECT c.id_cliente, c.nome, c.cpf, c.telefone, c.data_nascimento,
                            COUNT(l.id_locacao) AS hospedagens,
                            MAX(l.data_hora_entrada) AS ultima_entrada,
-                           MAX(CASE WHEN l.id_locacao IS NOT NULL AND l.data_hora_saida IS NULL THEN l.numero_quarto END) AS quarto_atual
+                           MAX(CASE WHEN l.id_locacao IS NOT NULL AND l.data_hora_saida IS NULL THEN l.numero_quarto END) AS quarto_atual,
+                           (SELECT l2.placa_veiculo FROM locacao l2
+                            WHERE l2.id_cliente = c.id_cliente AND l2.placa_veiculo IS NOT NULL AND l2.placa_veiculo <> ''
+                            ORDER BY l2.data_hora_entrada DESC LIMIT 1) AS ultima_placa
                     FROM cliente c
                     LEFT JOIN locacao l ON l.id_cliente = c.id_cliente
                     GROUP BY c.id_cliente, c.nome, c.cpf, c.telefone, c.data_nascimento

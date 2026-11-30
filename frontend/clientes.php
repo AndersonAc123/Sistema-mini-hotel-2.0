@@ -76,10 +76,17 @@ $paginaAtual = 'clientes';
                         <input type="text" id="cliTelefone" placeholder="(00) 00000-0000" maxlength="15" required class="campo num">
                     </div>
                 </div>
-                <div class="max-w-[50%] pr-1.5">
-                    <label for="cliNascimento" class="rotulo">Nascimento *</label>
-                    <input type="text" id="cliNascimento" placeholder="DD/MM/AAAA" maxlength="10" required class="campo num">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="cliNascimento" class="rotulo">Nascimento *</label>
+                        <input type="text" id="cliNascimento" placeholder="DD/MM/AAAA" maxlength="10" required class="campo num">
+                    </div>
+                    <div>
+                        <label for="cliPlaca" class="rotulo">Placa da última hospedagem</label>
+                        <input type="text" id="cliPlaca" readonly class="campo" placeholder="Sem veículo registrado">
+                    </div>
                 </div>
+                <p class="text-sm text-[#5b647a]">A placa é registrada a cada check-in, porque o hóspede pode chegar com outro veículo.</p>
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="fecharCliente()" class="botao botao-secundario flex-1">Cancelar</button>
                     <button type="submit" class="botao botao-principal flex-1">Salvar cliente</button>
@@ -92,6 +99,6 @@ $paginaAtual = 'clientes';
     <!-- aviso rápido no rodapé -->
     <div id="aviso" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-xl px-5 py-3 font-semibold text-white shadow-lg" role="status"></div>
 
-    <script src="clientes.js?v=4"></script>
+    <script src="clientes.js?v=5"></script>
 </body>
 </html>

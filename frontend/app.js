@@ -134,6 +134,7 @@ function escolherCliente(c) {
     document.getElementById('cpf').value = c.cpf;
     document.getElementById('telefone').value = c.telefone;
     document.getElementById('data_nascimento').value = isoParaTexto(c.data_nascimento + ' 00:00').slice(0, 10);
+    if (c.ultima_placa) document.getElementById('placa_veiculo').value = c.ultima_placa;
     document.getElementById('buscaCliente').value = c.nome;
     document.getElementById('resultadosCliente').classList.add('hidden');
     const aviso = document.getElementById('avisoCliente');
