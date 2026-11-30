@@ -130,7 +130,7 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                 </svg>
             </div>
-            <h2 class="text-lg font-bold text-stone-800 mb-2">Fechar Faturamento</h2>
+            <h2 class="font-placa text-2xl font-bold text-[#172033] mb-2">Fechar Faturamento</h2>
             <p class="text-stone-500 text-sm mb-6">Tem certeza que deseja encerrar o turno atual?</p>
             <button onclick="confirmarFechamentoCaixa()"
                 class="w-full text-white font-semibold py-3 rounded-xl transition mb-2 bg-violet-600 hover:bg-violet-700">
@@ -147,7 +147,7 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
     <div id="modalHistoricoCaixa" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
-                <h2 class="text-lg font-bold text-stone-800">Fechamentos Diários</h2>
+                <h2 class="font-placa text-2xl font-bold text-[#172033]">Fechamentos Diários</h2>
                 <button onclick="fecharModalHistoricoCaixa()" aria-label="Fechar" class="p-1 -m-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                 </button>
@@ -173,7 +173,7 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
     <div id="modalHistoricoMes" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
-                <h2 class="text-lg font-bold text-stone-800">Fechamento mensal</h2>
+                <h2 class="font-placa text-2xl font-bold text-[#172033]">Fechamento mensal</h2>
                 <button onclick="fecharModalHistoricoMes()" aria-label="Fechar" class="p-1 -m-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                 </button>
@@ -199,7 +199,7 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
     <div id="modalHistorico" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
-                <h2 class="text-lg font-bold text-stone-800">Histórico de Locações</h2>
+                <h2 class="font-placa text-2xl font-bold text-[#172033]">Histórico de Locações</h2>
                 <button onclick="fecharModalHistorico()" aria-label="Fechar" class="p-1 -m-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                 </button>
@@ -227,21 +227,21 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
     <div id="modalNovoQuarto" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
-                <h2 class="text-lg font-bold text-stone-800">Adicionar Quarto</h2>
+                <h2 class="font-placa text-2xl font-bold text-[#172033]">Adicionar Quarto</h2>
                 <button onclick="fecharModalNovoQuarto()" aria-label="Fechar" class="p-1 -m-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             <div class="px-6 py-5 space-y-4">
                 <div>
-                    <label for="novo_numero_quarto" class="block text-xs font-semibold text-stone-600 uppercase tracking-wide mb-1">Número do Quarto *</label>
+                    <label for="novo_numero_quarto" class="rotulo">Número do Quarto *</label>
                     <input type="number" id="novo_numero_quarto"
-                        class="w-full px-3 py-2.5 border border-stone-200 rounded-lg text-stone-800 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-violet-400 text-sm">
+                        class="campo">
                 </div>
                 <div>
-                    <label for="nova_categoria_quarto" class="block text-xs font-semibold text-stone-600 uppercase tracking-wide mb-1">Categoria *</label>
+                    <label for="nova_categoria_quarto" class="rotulo">Categoria *</label>
                     <select id="nova_categoria_quarto"
-                        class="w-full px-3 py-2.5 border border-stone-200 rounded-lg text-stone-800 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-violet-400 text-sm"></select>
+                        class="campo"></select>
                 </div>
                 <button onclick="salvarNovoQuarto()"
                     class="w-full text-white font-semibold py-3 rounded-xl transition bg-violet-600 hover:bg-violet-700">
@@ -258,7 +258,7 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
     <div id="modalEditarQuarto" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela" >
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
             <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-stone-100">
-                <h2 class="text-lg font-bold text-stone-800">Alterar Categoria — Quarto <span id="tituloEdicaoQuarto"></span></h2>
+                <h2 class="font-placa text-2xl font-bold text-[#172033]">Alterar Categoria — Quarto <span id="tituloEdicaoQuarto"></span></h2>
                 <button onclick="fecharModalEditarQuarto()" aria-label="Fechar" class="p-1 -m-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                 </button>
@@ -266,12 +266,12 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
             <div class="px-6 py-5 space-y-4">
                 <input type="hidden" id="edit_numero_quarto">
                 <div>
-                    <label for="edit_categoria_quarto" class="block text-xs font-semibold text-stone-600 uppercase tracking-wide mb-1">Nova Categoria *</label>
+                    <label for="edit_categoria_quarto" class="rotulo">Nova Categoria *</label>
                     <select id="edit_categoria_quarto"
-                        class="w-full px-3 py-2.5 border border-stone-200 rounded-lg text-stone-800 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-violet-400 text-sm"></select>
+                        class="campo"></select>
                 </div>
                 <button onclick="salvarEdicaoQuarto()"
-                    class="w-full font-semibold py-3 rounded-xl transition text-violet-900 bg-violet-600 hover:bg-violet-700">
+                    class="w-full font-semibold py-3 rounded-xl transition text-white bg-violet-600 hover:bg-violet-700">
                     Atualizar Categoria
                 </button>
                 <div id="mensagemEditarQuarto" class="text-center text-sm font-medium hidden"></div>
