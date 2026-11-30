@@ -54,15 +54,23 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
 
                 <!-- Card Categorias -->
                 <div class="bg-white rounded-2xl shadow-sm border border-violet-100 p-6">
-                    <h3 class="font-placa text-2xl font-bold text-[#172033] mb-3">Preço da hora</h3>
-                    <?php if (!$ehAdmin): ?><p class="mb-3 text-sm text-[#5b647a]">Somente o administrador altera os preços.</p><?php endif; ?>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-placa text-2xl font-bold text-[#172033]">Categorias</h3>
+                        <?php if ($ehAdmin): ?>
+                        <button onclick="abrirCategoria()" class="botao botao-principal py-2 px-3 text-sm">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            Nova
+                        </button>
+                        <?php endif; ?>
+                    </div>
+                    <?php if (!$ehAdmin): ?><p class="mb-3 text-sm text-[#5b647a]">Somente o administrador altera as categorias e os preços.</p><?php endif; ?>
                     <div id="mensagemPrecos" class="text-center text-sm font-medium mb-2 hidden"></div>
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="border-b border-stone-100">
                                 <th class="text-left py-2 text-sm text-[#5b647a] font-bold">Categoria</th>
-                                <th class="text-right py-2 text-sm text-[#5b647a] font-bold"><?= $ehAdmin ? "Novo R$/h" : "R$/h" ?></th>
-                                <th class="py-2"></th>
+                                <th class="text-right py-2 text-sm text-[#5b647a] font-bold">R$/h</th>
+                                <?php if ($ehAdmin): ?><th class="py-2"><span class="sr-only">Ações</span></th><?php endif; ?>
                             </tr>
                         </thead>
                         <tbody id="tabelaCategorias"></tbody>
@@ -279,6 +287,34 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
         </div>
     </div>
 
+    <!-- JANELA: CATEGORIA -->
+    <div id="modalCategoria" role="dialog" aria-modal="true" aria-labelledby="tituloCategoria" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 fundo-janela">
+        <div class="janela bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-[#e3e7ee]">
+                <h2 id="tituloCategoria" class="font-placa text-2xl font-bold text-[#172033]">Nova categoria</h2>
+                <button type="button" onclick="fecharCategoria()" aria-label="Fechar" class="p-1.5 -m-1 rounded-lg text-[#6b7489] hover:text-[#172033] hover:bg-[#eef0f4]">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="px-6 py-5 space-y-4">
+                <input type="hidden" id="catCodigo">
+                <div>
+                    <label for="catNome" class="rotulo">Nome da categoria *</label>
+                    <input type="text" id="catNome" class="campo" maxlength="50">
+                </div>
+                <div class="max-w-[50%]">
+                    <label for="catPreco" class="rotulo">Preço da hora (R$) *</label>
+                    <input type="text" id="catPreco" class="campo num" inputmode="decimal" placeholder="0,00">
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="fecharCategoria()" class="botao botao-secundario flex-1">Cancelar</button>
+                    <button type="button" onclick="salvarCategoria()" class="botao botao-principal flex-1">Salvar categoria</button>
+                </div>
+                <div id="mensagemCategoria" class="text-center font-semibold hidden" role="alert"></div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Só o administrador vê os controles de preço e de criar, desativar ou reativar quarto
         const EH_ADMIN = <?= $ehAdmin ? 'true' : 'false' ?>;
@@ -291,7 +327,7 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
         function mostrarMsg(id, texto, ok) {
             const el = document.getElementById(id);
             el.classList.remove('hidden');
-            el.style.color = ok ? '#16a34a' : '#dc2626';
+            el.style.color = ok ? 'var(--livre)' : 'var(--ocupado)';
             el.innerText = texto;
         }
 
@@ -308,18 +344,18 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
                 selNovo.innerHTML  = '<option value="">Selecione...</option>';
                 selEdit.innerHTML  = '<option value="">Selecione...</option>';
 
+                categoriasCache = dados.categorias;
                 dados.categorias.forEach(cat => {
+                    const emUso = Number(cat.qtd_quartos) > 0;
                     tbodyCat.innerHTML += `
-                        <tr class="border-b border-stone-50">
-                            <td class="py-2.5 text-stone-700 font-medium">${cat.nome_categoria}</td>
-                            <td class="py-2.5 text-right">
-                                ${EH_ADMIN ? `<input type="number" step="0.01" class="w-20 px-2 py-1 border border-stone-200 rounded-lg text-sm text-right focus:outline-none focus:ring-1 focus:ring-violet-400"
-                                    id="preco_${cat.codigo_categoria}" value="${cat.valor_hora}">` : `<span class="num font-semibold">R$ ${parseFloat(cat.valor_hora).toFixed(2).replace('.', ',')}</span>`}
-                            </td>
-                            <td class="py-2.5 pl-2">
-                                ${EH_ADMIN ? `<button onclick="atualizarPreco(${cat.codigo_categoria})"
-                                    class="text-xs text-white px-2.5 py-1 rounded-lg font-semibold bg-violet-600 hover:bg-violet-700">Salvar</button>` : ''}
-                            </td>
+                        <tr class="border-b border-[#eef0f4] last:border-0">
+                            <td class="py-2.5 font-semibold text-[#172033]">${cat.nome_categoria}<span class="block text-xs font-normal text-[#5b647a]">${cat.qtd_quartos} quarto(s)</span></td>
+                            <td class="py-2.5 text-right num font-semibold">${parseFloat(cat.valor_hora).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            ${EH_ADMIN ? `<td class="py-2.5 pl-3 text-right whitespace-nowrap">
+                                <button onclick="abrirCategoria(${cat.codigo_categoria})" class="botao botao-secundario py-1 px-2.5 text-sm">Editar</button>
+                                ${emUso ? '<span class="inline-block pl-2 text-xs text-[#6b7489]">Em uso</span>'
+                                        : `<button onclick="excluirCategoria(${cat.codigo_categoria})" class="botao py-1 px-2.5 text-sm text-[#46506a] hover:bg-[#eef0f4]">Excluir</button>`}
+                            </td>` : ''}
                         </tr>`;
                     const opt = `<option value="${cat.codigo_categoria}">${cat.nome_categoria}</option>`;
                     selNovo.innerHTML += opt;
@@ -328,14 +364,47 @@ if (!isset($_SESSION['id_usuario']) || !in_array($_SESSION['nivel'], ['admin', '
             });
         }
 
-        function atualizarPreco(codigo) {
-            const preco = document.getElementById(`preco_${codigo}`).value;
-            fetch('../backend/api.php?acao=atualizar_preco', {
+        let categoriasCache = [];
+
+        // Essa função abre a janela de categoria, vazia para criar ou preenchida para editar
+        function abrirCategoria(codigo) {
+            const cat = categoriasCache.find(c => c.codigo_categoria == codigo);
+            document.getElementById('tituloCategoria').innerText = cat ? 'Editar categoria' : 'Nova categoria';
+            document.getElementById('catCodigo').value = cat ? cat.codigo_categoria : '';
+            document.getElementById('catNome').value = cat ? cat.nome_categoria : '';
+            document.getElementById('catPreco').value = cat ? cat.valor_hora : '';
+            document.getElementById('mensagemCategoria').classList.add('hidden');
+            document.getElementById('modalCategoria').classList.remove('hidden');
+            setTimeout(() => document.getElementById('catNome').focus(), 0);
+        }
+        function fecharCategoria() { document.getElementById('modalCategoria').classList.add('hidden'); }
+
+        // Essa função grava a categoria nova ou editada
+        function salvarCategoria() {
+            fetch('../backend/api.php?acao=salvar_categoria', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ codigo, novo_preco: preco })
+                body: JSON.stringify({
+                    codigo: document.getElementById('catCodigo').value || null,
+                    nome: document.getElementById('catNome').value,
+                    valor_hora: document.getElementById('catPreco').value.replace(',', '.')
+                })
+            }).then(r => r.json()).then(dados => {
+                if (dados.sucesso) { fecharCategoria(); mostrarMsg('mensagemPrecos', dados.mensagem, true); carregarPainel(); carregarListaQuartos(); setTimeout(() => document.getElementById('mensagemPrecos').classList.add('hidden'), 3000); }
+                else mostrarMsg('mensagemCategoria', dados.mensagem, false);
+            });
+        }
+
+        // Essa função exclui uma categoria sem quartos, depois de confirmar
+        function excluirCategoria(codigo) {
+            const cat = categoriasCache.find(c => c.codigo_categoria == codigo);
+            if (!cat || !confirm(`Excluir a categoria ${cat.nome_categoria}?`)) return;
+            fetch('../backend/api.php?acao=excluir_categoria', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codigo })
             }).then(r => r.json()).then(dados => {
                 mostrarMsg('mensagemPrecos', dados.mensagem, dados.sucesso);
-                if (dados.sucesso) { carregarPainel(); setTimeout(() => document.getElementById('mensagemPrecos').classList.add('hidden'), 3000); }
+                if (dados.sucesso) carregarPainel();
+                setTimeout(() => document.getElementById('mensagemPrecos').classList.add('hidden'), 3000);
             });
         }
 

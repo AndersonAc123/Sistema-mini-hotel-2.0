@@ -283,7 +283,7 @@ if (!in_array($_SESSION['nivel'] ?? '', ['admin', 'gerente'])) {
 }
 
 // Preço da hora e criação, desativação ou reativação de quarto ficam só com o admin
-$soAdmin = ['atualizar_preco', 'adicionar_quarto', 'desativar_quarto', 'reativar_quarto'];
+$soAdmin = ['atualizar_preco', 'salvar_categoria', 'excluir_categoria', 'adicionar_quarto', 'desativar_quarto', 'reativar_quarto'];
 if (in_array($acao, $soAdmin) && $_SESSION['nivel'] !== 'admin') {
     echo json_encode(['sucesso' => false, 'mensagem' => 'Apenas o administrador pode fazer esta alteração.']);
     exit;
@@ -300,7 +300,11 @@ switch ($acao) {
             $stmtFat = $pdo->query($sqlFat);
             $faturamento = $stmtFat->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
 
-            $sqlCat = "SELECT * FROM categoria_quarto";
+            $sqlCat = "SELECT cq.codigo_categoria, cq.nome_categoria, cq.valor_hora, COUNT(q.numero_quarto) AS qtd_quartos
+                       FROM categoria_quarto cq
+                       LEFT JOIN quarto q ON q.codigo_categoria = cq.codigo_categoria
+                       GROUP BY cq.codigo_categoria, cq.nome_categoria, cq.valor_hora
+                       ORDER BY cq.codigo_categoria";
             $stmtCat = $pdo->query($sqlCat);
             $categorias = $stmtCat->fetchAll(PDO::FETCH_ASSOC);
 
@@ -320,6 +324,47 @@ switch ($acao) {
             } catch (Exception $e) {
                 echo json_encode(['sucesso' => false, 'mensagem' => $e->getMessage()]);
             }
+        }
+        break;
+
+    // Essa rota cria uma categoria nova ou altera nome e preço de uma existente
+    case 'salvar_categoria':
+        $nome  = trim($dados->nome ?? '');
+        $preco = (float) ($dados->valor_hora ?? 0);
+        if ($nome === '' || $preco <= 0) {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'Informe o nome e um preço da hora maior que zero.']);
+            break;
+        }
+        try {
+            if (!empty($dados->codigo)) {
+                $pdo->prepare("UPDATE categoria_quarto SET nome_categoria = :nome, valor_hora = :preco WHERE codigo_categoria = :codigo")
+                    ->execute([':nome' => $nome, ':preco' => $preco, ':codigo' => $dados->codigo]);
+                echo json_encode(['sucesso' => true, 'mensagem' => 'Categoria atualizada.']);
+            } else {
+                // codigo_categoria não é auto incremento, então o próximo código é o maior mais 1
+                $codigo = (int) $pdo->query("SELECT COALESCE(MAX(codigo_categoria), 0) + 1 FROM categoria_quarto")->fetchColumn();
+                $pdo->prepare("INSERT INTO categoria_quarto (codigo_categoria, nome_categoria, valor_hora) VALUES (:codigo, :nome, :preco)")
+                    ->execute([':codigo' => $codigo, ':nome' => $nome, ':preco' => $preco]);
+                echo json_encode(['sucesso' => true, 'mensagem' => 'Categoria criada.']);
+            }
+        } catch (Exception $e) {
+            echo json_encode(['sucesso' => false, 'mensagem' => mensagemErro($e)]);
+        }
+        break;
+
+    // Essa rota exclui uma categoria que não tem nenhum quarto ligado a ela
+    case 'excluir_categoria':
+        try {
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM quarto WHERE codigo_categoria = :codigo");
+            $stmt->execute([':codigo' => $dados->codigo ?? 0]);
+            if ($stmt->fetchColumn() > 0) {
+                echo json_encode(['sucesso' => false, 'mensagem' => 'Há quartos nesta categoria. Mude a categoria deles antes de excluir.']);
+                break;
+            }
+            $pdo->prepare("DELETE FROM categoria_quarto WHERE codigo_categoria = :codigo")->execute([':codigo' => $dados->codigo]);
+            echo json_encode(['sucesso' => true, 'mensagem' => 'Categoria excluída.']);
+        } catch (Exception $e) {
+            echo json_encode(['sucesso' => false, 'mensagem' => mensagemErro($e)]);
         }
         break;
 
