@@ -220,7 +220,7 @@ switch ($acao) {
     
     case 'dados_painel':
         try {
-            $sqlFat = "SELECT SUM(valor_total) as total FROM locacao WHERE valor_total IS NOT NULL AND status_caixa = 'Aberto'";
+            $sqlFat = "SELECT SUM(valor_total) as total FROM locacao WHERE status_caixa = 'Aberto' AND data_hora_saida IS NOT NULL";
             $stmtFat = $pdo->query($sqlFat);
             $faturamento = $stmtFat->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
 
@@ -249,7 +249,7 @@ switch ($acao) {
 
     case 'fechar_caixa':
         try {
-            $sql = "UPDATE locacao SET status_caixa = 'Fechado' WHERE status_caixa = 'Aberto' AND valor_total IS NOT NULL";
+            $sql = "UPDATE locacao SET status_caixa = 'Fechado' WHERE status_caixa = 'Aberto' AND data_hora_saida IS NOT NULL";
             $pdo->query($sql);
             echo json_encode(['sucesso' => true, 'mensagem' => 'Faturamento fechado com sucesso! Turno encerrado.']);
         } catch (Exception $e) {
